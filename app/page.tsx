@@ -551,7 +551,7 @@ export default function Home() {
                 ) : rightTab === "sessions" ? (
                   <SessionsSidebar projectRoot={project.path} />
                 ) : rightTab === "usage" ? (
-                  <UsagePanel projectRoot={project.path} />
+                  <UsagePanel projectRoot={project.path} planSlug={selectedSlug} />
                 ) : (
                   <HandoffPanel projectRoot={project.path} planSlug={selectedSlug} />
                 )}

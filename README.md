@@ -41,7 +41,19 @@ Adeptly solves both:
 
 > **The core of Adeptly stays the same:** it's the only tool that surfaces *every* Claude Code feature — subagents, skills, hooks, MCP, plan mode, /security-review, auto-memory — and tells you **exactly where and why to use each one**, inline in your own plans. Nobody else explains Claude Code like this. The Crew below just lets you *watch those features run*.
 
-## 🆕 New in v0.9 — Delegate: split work across sessions, safely
+## 🆕 New in v0.10 — Verify the work, and know your limits
+
+The two loudest Claude Code complaints on Reddit are *"it ignored my plan"* and *"I hit my limit with no warning"*. v0.10 answers both, locally, without spending a token.
+
+- **Verify tab** — compares the plan's `Files to change` list with what git says actually changed, on any branch and from any session (Crew, Delegate, or a plain `claude` run). You get:
+  - **Plan steps** done / not done, and files changed **outside the plan** (scope creep).
+  - **Red flags**: tests deleted, assertions removed, `.skip` / `.only` added, new `@ts-ignore` / `eslint-disable` / `noqa`, and hard-coded secrets.
+  - **Review order**: riskiest files first (auth, migrations, payments, CI, dependencies, flagged files), plus a warning when the diff is too big to review well.
+  - **Copy fix-up prompt**: one click gives Claude a precise list of what to finish, revert, or justify.
+- **Limits view** (Usage → Limits) — your current **5-hour window** (used, burn rate, reset time, projected spend) and the **last 7 days**, measured from `~/.claude` transcripts. Anthropic doesn't publish exact caps, so Adeptly **learns your caps from the times you actually hit a limit** (or you can type one in). With a plan selected, it tells you whether the plan's estimated cost **fits in what you have left**.
+- **Fix:** the Whole-account usage view counted each message several times (once per transcript line). Totals are now de-duplicated and noticeably lower and more accurate.
+
+## New in v0.9 — Delegate: split work across sessions, safely
 
 Running two Claude Code sessions on the same repo? They apply **inconsistent rigor** — the session you *hand* a subtask to surfaces concerns and security impact first, while the *driver* session just implements. And they **step on each other's files**. Delegate fixes both:
 
@@ -247,7 +259,7 @@ See **[CONTRIBUTING.md](./CONTRIBUTING.md)** for the dev workflow, how the plan/
 
 ## Status
 
-**v0.9.x — beta on npm.** Feature set: plan creation from chat, inline feature highlighting, multi-dev git awareness, recipe generation, **crew runner (dry-run + live, parallel Reviewer+Security)**, **crew run history + re-run**, **Delegate** (split a plan across parallel sessions with a shared Working Agreement + collision guard), **session handoff**, **stack auto-detection**, **feature coverage + token-hygiene scoring**, **usage ledger + whole-account usage** (`~/.claude`), **cost estimates**, **refresh feature catalogue from your CLI**, **remote/tunnel** (`--host`, `--tunnel`), approval workflow, command palette, focus mode, drag-resize splitters, voice input (push-to-talk), file + image upload, dark + light themes.
+**v0.10.x — beta on npm.** Feature set: **Verify (plan-vs-diff conformance + red flags)**, **5-hour / weekly limit budget**, plan creation from chat, inline feature highlighting, multi-dev git awareness, recipe generation, **crew runner (dry-run + live, parallel Reviewer+Security)**, **crew run history + re-run**, **Delegate** (split a plan across parallel sessions with a shared Working Agreement + collision guard), **session handoff**, **stack auto-detection**, **feature coverage + token-hygiene scoring**, **usage ledger + whole-account usage** (`~/.claude`), **cost estimates**, **refresh feature catalogue from your CLI**, **remote/tunnel** (`--host`, `--tunnel`), approval workflow, command palette, focus mode, drag-resize splitters, voice input (push-to-talk), file + image upload, dark + light themes.
 
 - npm: https://www.npmjs.com/package/adeptly
 - repo: https://github.com/ShopDevX/adeptlydev

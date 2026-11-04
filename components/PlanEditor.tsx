@@ -10,6 +10,7 @@ import { CrewPanel } from "./CrewPanel";
 import { CoveragePanel } from "./CoveragePanel";
 import { SavingsPanel } from "./SavingsPanel";
 import { DelegatePanel } from "./DelegatePanel";
+import { VerifyPanel } from "./VerifyPanel";
 import { formatRelative } from "@/lib/format-time";
 import { computeCoverage } from "@/lib/feature-coverage";
 import { computeHygiene } from "@/lib/token-hygiene";
@@ -89,8 +90,9 @@ export function PlanEditor({
   const [tab, setTab] = useState<"edit" | "preview">("edit");
   const [error, setError] = useState<string | null>(null);
   const [bottomTab, setBottomTab] = useState<
-    "changes" | "suggestions" | "approval" | "reviewers" | "recipe" | "coverage" | "savings" | "crew" | "delegate" | "history"
+    "changes" | "suggestions" | "approval" | "reviewers" | "recipe" | "coverage" | "savings" | "crew" | "delegate" | "verify" | "history"
   >("approval");
+  const [verifyScore, setVerifyScore] = useState<number | null>(null);
   const [history, setHistory] = useState<
     Array<{ hash: string; fullHash: string; author: string; email: string; date: string; subject: string }>
   >([]);
@@ -129,6 +131,7 @@ export function PlanEditor({
   useEffect(() => {
     setHistory([]);
     setHistoryLoaded(false);
+    setVerifyScore(null);
   }, [slug]);
   const [pathCopied, setPathCopied] = useState(false);
   const [celebrate, setCelebrate] = useState(false);
@@ -481,6 +484,7 @@ export function PlanEditor({
               ["savings", "Savings", savingsScore !== null ? `${savingsScore}%` : null],
               ["crew", "Crew", null],
               ["delegate", "Delegate", null],
+              ["verify", "Verify", verifyScore !== null ? `${verifyScore}%` : null],
               ["changes", "Changes", mismatchCount > 0 ? mismatchCount : null],
               ["suggestions", "Suggestions", suggestions.length > 0 ? suggestions.length : null],
               ["history", "History", null],
@@ -695,6 +699,15 @@ export function PlanEditor({
 
           {bottomTab === "delegate" && (
             <DelegatePanel projectRoot={projectRoot} planSlug={slug} approvalStatus={approval?.status ?? null} />
+          )}
+
+          {bottomTab === "verify" && (
+            <VerifyPanel
+              projectRoot={projectRoot}
+              planSlug={slug}
+              planContent={plan?.content ?? ""}
+              onScore={setVerifyScore}
+            />
           )}
 
           {bottomTab === "history" &&

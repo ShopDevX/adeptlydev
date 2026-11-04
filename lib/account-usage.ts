@@ -38,7 +38,7 @@ function priceFor(model: string): Price {
   return PRICES.default;
 }
 
-function estimateCost(model: string, u: TokenBucket): number {
+export function estimateCost(model: string, u: TokenBucket): number {
   const p = priceFor(model);
   return (
     (u.input * p.input +
@@ -49,7 +49,7 @@ function estimateCost(model: string, u: TokenBucket): number {
   );
 }
 
-interface TokenBucket {
+export interface TokenBucket {
   input: number;
   output: number;
   cacheRead: number;
@@ -109,6 +109,9 @@ export async function readAccountUsage(sinceMs?: number): Promise<AccountUsageSu
   let messages = 0;
   let sessions = 0;
   let scannedProjects = 0;
+  // Claude Code writes one line per content block (and resumed sessions copy
+  // lines into new files), all repeating the same usage — count each once.
+  const seen = new Set<string>();
 
   for (const proj of projects) {
     const dir = path.join(root, proj);
@@ -141,6 +144,11 @@ export async function readAccountUsage(sinceMs?: number): Promise<AccountUsageSu
         const model = o.message.model || "unknown";
         // Skip synthetic/non-API messages — they carry no real spend.
         if (model === "<synthetic>" || model === "unknown") continue;
+        const id = `${o.message.id ?? ""}:${o.requestId ?? ""}`;
+        if (id !== ":") {
+          if (seen.has(id)) continue;
+          seen.add(id);
+        }
         const ts = o.timestamp ? Date.parse(o.timestamp) : NaN;
         if (sinceMs && !isNaN(ts) && ts < sinceMs) continue;
         const bucket: TokenBucket = {

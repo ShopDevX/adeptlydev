@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { RefreshCw, Loader2, Coins, Database } from "lucide-react";
+import { LimitsView } from "./LimitsView";
 
 interface UsageSummary {
   count: number;
@@ -52,7 +53,8 @@ interface AccountSummary {
   note: string;
 }
 
-type Scope = "adeptly" | "account";
+type Scope = "limits" | "adeptly" | "account";
+const SCOPE_KEY = "adeptly:usageScope";
 
 const RANGES = [
   { label: "7d", days: 7 },
@@ -72,16 +74,29 @@ function compact(n: number): string {
   return String(n);
 }
 
-export function UsagePanel({ projectRoot }: { projectRoot: string | null }) {
+export function UsagePanel({ projectRoot, planSlug }: { projectRoot: string | null; planSlug?: string | null }) {
   const [days, setDays] = useState(7);
-  const [scope, setScope] = useState<Scope>("adeptly");
+  const [scope, setScopeState] = useState<Scope>("limits");
+  useEffect(() => {
+    try {
+      const saved = window.localStorage.getItem(SCOPE_KEY) as Scope | null;
+      if (saved === "limits" || saved === "adeptly" || saved === "account") setScopeState(saved);
+    } catch {}
+  }, []);
+  function setScope(s: Scope) {
+    setScopeState(s);
+    try {
+      window.localStorage.setItem(SCOPE_KEY, s);
+    } catch {}
+  }
   const [summary, setSummary] = useState<UsageSummary | null>(null);
   const [recent, setRecent] = useState<UsageEntry[]>([]);
   const [account, setAccount] = useState<AccountSummary | null>(null);
   const [loading, setLoading] = useState(false);
+  const [limitsKey, setLimitsKey] = useState(0);
 
   const load = useCallback(async () => {
-    if (!projectRoot) return;
+    if (!projectRoot || scope === "limits") return;
     setLoading(true);
     try {
       const base = `?projectRoot=${encodeURIComponent(projectRoot)}${days ? `&days=${days}` : ""}`;
@@ -113,7 +128,7 @@ export function UsagePanel({ projectRoot }: { projectRoot: string | null }) {
           <div className="text-xs font-semibold uppercase tracking-wide text-fg-secondary flex-1">
             Claude usage
           </div>
-          <div className="inline-flex rounded overflow-hidden border border-border-subtle text-[10px]">
+          <div className={`inline-flex rounded overflow-hidden border border-border-subtle text-[10px] ${scope === "limits" ? "invisible" : ""}`}>
             {RANGES.map((r) => (
               <button
                 key={r.label}
@@ -127,7 +142,7 @@ export function UsagePanel({ projectRoot }: { projectRoot: string | null }) {
             ))}
           </div>
           <button
-            onClick={load}
+            onClick={() => (scope === "limits" ? setLimitsKey((k) => k + 1) : load())}
             title="Reload"
             className="p-1 rounded text-fg-tertiary hover:text-accent-1 hover:bg-base transition-colors"
           >
@@ -135,7 +150,7 @@ export function UsagePanel({ projectRoot }: { projectRoot: string | null }) {
           </button>
         </div>
         <div className="inline-flex rounded overflow-hidden border border-border-subtle text-[10px] mt-1.5 w-full">
-          {(["adeptly", "account"] as Scope[]).map((s) => (
+          {(["limits", "account", "adeptly"] as Scope[]).map((s) => (
             <button
               key={s}
               onClick={() => setScope(s)}
@@ -143,12 +158,16 @@ export function UsagePanel({ projectRoot }: { projectRoot: string | null }) {
                 scope === s ? "bg-accent-gradient text-white" : "text-fg-secondary hover:text-fg"
               }`}
             >
-              {s === "adeptly" ? "Adeptly's calls" : "Whole account"}
+              {s === "limits" ? "Limits" : s === "adeptly" ? "Adeptly's calls" : "Whole account"}
             </button>
           ))}
         </div>
         <div className="text-[11px] text-fg-tertiary mt-1">
-          {scope === "adeptly" ? (
+          {scope === "limits" ? (
+            <>
+              How much of your 5-hour and weekly limits you've used, from <span className="font-mono">~/.claude</span>.
+            </>
+          ) : scope === "adeptly" ? (
             <>
               What Adeptly's own <span className="font-mono">claude</span> calls cost — exact, from the CLI receipt.
             </>
@@ -162,7 +181,9 @@ export function UsagePanel({ projectRoot }: { projectRoot: string | null }) {
       </div>
 
       <div className="flex-1 overflow-auto p-3 space-y-4">
-        {scope === "account" ? (
+        {scope === "limits" ? (
+          <LimitsView planSlug={planSlug ?? null} projectRoot={projectRoot} reloadKey={limitsKey} />
+        ) : scope === "account" ? (
           <AccountView account={account} loading={loading} />
         ) : empty ? (
           <div className="text-xs text-fg-secondary leading-relaxed border border-dashed border-border-strong rounded-md p-4 text-center">
