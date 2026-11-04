@@ -3,670 +3,709 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>Adeptly — plan-first cockpit for Claude Code</title>
-<meta name="description" content="Adeptly turns a sentence into a plan with the right Claude Code features baked in, runs it as a crew, scores how lean it is on tokens, and shows what you spend. Local-first. No API key." />
-<meta property="og:title" content="Adeptly — plan-first cockpit for Claude Code" />
-<meta property="og:description" content="Plan it. Learn every Claude Code feature. Run it as a crew. See what you spend. Local-first, no API key." />
+<title>Adeptly — plan-first companion for Claude Code</title>
+<meta name="description" content="Adeptly turns a sentence into a full plan with the right Claude Code features baked in, runs it as a crew, and shows what you spend. Local-first. No API key." />
+<meta property="og:title" content="Adeptly — plan-first companion for Claude Code" />
+<meta property="og:description" content="Plan it. Learn every Claude Code feature. Run it as a crew. Local-first, no API key." />
 <meta property="og:type" content="website" />
-<meta name="theme-color" content="#0d0e14" />
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='6' fill='%237c86ff'/%3E%3Cpath d='M12 3.4C12.18 5.2 12.5 5.5 14.3 5.7 12.5 5.9 12.18 6.2 12 8 11.82 6.2 11.5 5.9 9.7 5.7 11.5 5.5 11.82 5.2 12 3.4Z' fill='%2317100d'/%3E%3Cg fill='none' stroke='%2317100d' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M7 19 12 10.5 17 19'/%3E%3Cpath d='M9 15h6'/%3E%3C/g%3E%3C/svg%3E" />
+<meta name="theme-color" content="#08070e" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='5' fill='%239b8cff'/%3E%3Cpath d='M6.5 18.5 12 7l5.5 11.5' fill='none' stroke='%2305080B' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cpath d='M8.7 15h6.6' stroke='%2305080B' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700;12..96,800&family=Hanken+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800;900&family=Bebas+Neue&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
 <style>
   :root{
-    /* Matches the Adeptly app: periwinkle + violet on navy-black. */
-    --ink:#0d0e14; --ink-1:#0a0b10; --ink-2:#12131c; --ink-3:#1a1b26;
-    --line:#20212c; --line-2:#2b2c39;
-    --fg:#e9eaf2; --fg-2:#8b8d9e; --fg-3:#5c5e70;
-    --iris:#7c86ff; --iris-soft:#a9b2ff; --cyan:#6d5efc; --mint:#4ade80; --amber:#ffcf6b; --rose:#ff6b6b;
-    --paper:#ecebf6; --paper-ink:#16171f; --paper-2:#5c5e70; --paper-line:#d3d3e2;
-    --maxw:1120px; --r:16px;
-    --ff-disp:"Bricolage Grotesque",system-ui,sans-serif;
-    --ff-body:"Hanken Grotesk",system-ui,sans-serif;
-    --ff-mono:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
+    --bg:#08070e; --bg2:#0b0a12; --panel:#0e0d17; --panel2:#12111d;
+    --line:rgba(255,255,255,.08); --line2:rgba(139,140,255,.22); --grid:rgba(255,255,255,.035);
+    --fg:#f2f6fa; --fg2:#aeb8c4; --mut:#697585; --faint:#4a5563;
+    --ac:#9b8cff; --acf:#c77dff; --ac2:#4ade80;
+    --disp:"Archivo",system-ui,sans-serif;
+    --body:"Archivo","Segoe UI",system-ui,sans-serif;
+    --mono:"JetBrains Mono",ui-monospace,Menlo,monospace;
+    --bebas:"Bebas Neue",Impact,sans-serif;
+    --maxw:1240px;
   }
-  *{box-sizing:border-box}
+  *{box-sizing:border-box;margin:0;padding:0}
   html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
-  body{
-    margin:0;background:var(--ink);color:var(--fg);
-    font-family:var(--ff-body);font-size:17px;line-height:1.6;font-weight:400;
-    -webkit-font-smoothing:antialiased;overflow-x:hidden;
-  }
+  body{background:var(--bg);color:var(--fg2);font-family:var(--body);font-size:15.5px;line-height:1.6;-webkit-font-smoothing:antialiased;overflow-x:hidden}
   a{color:inherit;text-decoration:none}
-  ::selection{background:color-mix(in srgb,var(--iris) 40%,transparent);color:#fff}
-  :focus-visible{outline:2px solid var(--iris-soft);outline-offset:3px;border-radius:6px}
-  .wrap{max-width:var(--maxw);margin:0 auto;padding:0 24px}
-  .mono{font-family:var(--ff-mono)}
-  h1,h2,h3{font-family:var(--ff-disp);font-weight:700;letter-spacing:-.02em;text-wrap:balance;margin:0}
-  .eyebrow{font-family:var(--ff-mono);font-size:12px;letter-spacing:.22em;text-transform:uppercase;color:var(--cyan);font-weight:500}
-  .grad{background:linear-gradient(100deg,var(--iris-soft),var(--cyan));-webkit-background-clip:text;background-clip:text;color:transparent}
-
-  /* blueprint grid backdrop */
-  .grid-bg{position:fixed;inset:0;z-index:-2;pointer-events:none;
-    background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);
-    background-size:56px 56px;opacity:.35;
-    mask-image:radial-gradient(120% 80% at 50% -10%,#000 30%,transparent 78%)}
-  .aura{position:fixed;inset:-20% -10% auto;height:720px;z-index:-1;pointer-events:none;
-    background:
-      radial-gradient(560px 340px at 22% 8%,color-mix(in srgb,var(--iris) 30%,transparent),transparent 66%),
-      radial-gradient(520px 300px at 82% 0%,color-mix(in srgb,var(--cyan) 18%,transparent),transparent 62%);
-    filter:blur(6px);animation:drift 16s ease-in-out infinite alternate}
-  @keyframes drift{from{transform:translate3d(-14px,0,0) scale(1)}to{transform:translate3d(18px,10px,0) scale(1.06)}}
+  ::selection{background:var(--ac);color:#05080b}
+  .wrap{max-width:var(--maxw);margin:0 auto;padding:0 clamp(20px,4vw,44px)}
+  .mono{font-family:var(--mono)}
+  .rail{position:fixed;top:0;left:0;height:2px;width:0;background:var(--ac);z-index:100;transition:width .08s linear;box-shadow:0 0 10px var(--ac)}
+  .disp{font-family:var(--disp);font-weight:800;text-transform:uppercase;letter-spacing:-.005em;line-height:.98;color:var(--fg)}
+  .disp .ac{color:var(--ac)} .disp .mut{color:var(--mut)}
+  /* HUD helpers */
+  .cn{position:absolute;width:11px;height:11px;border:1.5px solid var(--ac);opacity:.7;z-index:3;pointer-events:none}
+  .tl{top:-1px;left:-1px;border-right:0;border-bottom:0}.tr{top:-1px;right:-1px;border-left:0;border-bottom:0}
+  .bl{bottom:-1px;left:-1px;border-right:0;border-top:0}.br{bottom:-1px;right:-1px;border-left:0;border-top:0}
+  .kick{display:flex;align-items:center;gap:12px;font:500 11.5px var(--mono);letter-spacing:.16em;text-transform:uppercase;color:var(--mut);margin-bottom:26px}
+  .kick .s{color:var(--ac)}
+  .kick::after{content:"";flex:1;height:1px;background:var(--line);max-width:340px}
 
   /* nav */
-  nav{position:sticky;top:0;z-index:60;backdrop-filter:blur(12px);background:color-mix(in srgb,var(--ink) 72%,transparent);border-bottom:1px solid var(--line)}
-  nav .wrap{display:flex;align-items:center;gap:18px;height:64px}
-  .brand{display:flex;align-items:center;gap:10px;font-family:var(--ff-disp);font-weight:800;font-size:20px;letter-spacing:-.03em}
-  .brand .mk{width:30px;height:30px;border-radius:9px;background:linear-gradient(135deg,var(--iris),var(--cyan));display:grid;place-items:center;box-shadow:0 0 0 1px var(--line-2),0 8px 22px -8px var(--iris)}
-  .brand .mk svg{width:64%;height:64%;display:block}
-  nav .nl{margin-left:auto;display:flex;align-items:center;gap:26px;font-size:14.5px;color:var(--fg-2);font-weight:500}
+  nav{position:fixed;top:0;left:0;right:0;z-index:60;height:64px;display:flex;align-items:center;background:color-mix(in srgb,var(--bg) 80%,transparent);backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+  nav .wrap{display:flex;align-items:center;width:100%;gap:22px}
+  .brand{display:flex;align-items:center;gap:10px;font:800 17px/1 var(--disp);text-transform:uppercase;letter-spacing:.01em;color:var(--fg)}
+  .brand .mk{width:26px;height:26px;border-radius:6px;background:linear-gradient(135deg,#9b8cff,#c77dff);display:grid;place-items:center;box-shadow:0 0 16px -3px var(--ac)}
+  .brand .mk svg{width:62%;height:62%}
+  nav .nl{display:none;gap:26px;font:500 13px var(--mono);color:var(--mut)}
   nav .nl a:hover{color:var(--fg)}
-  @media(max-width:760px){nav .nl a.hs{display:none}}
-  .btn{display:inline-flex;align-items:center;gap:8px;padding:11px 18px;border-radius:11px;font-weight:600;font-size:14.5px;border:1px solid var(--line-2);color:var(--fg);transition:transform .15s,border-color .15s,background .15s;font-family:var(--ff-body)}
-  .btn:hover{border-color:var(--iris);transform:translateY(-1px)}
-  .btn-primary{position:relative;border:none;color:#fff;font-weight:700;background:linear-gradient(100deg,var(--iris),var(--cyan));box-shadow:0 10px 30px -10px var(--iris)}
-  .btn-primary:hover{filter:brightness(1.06);transform:translateY(-2px)}
-  .btn-ghost{background:transparent}
+  nav .rt{margin-left:auto;display:flex;align-items:center;gap:16px;font:500 13px var(--mono)}
+  nav .rt .gh{color:var(--fg2)}nav .rt .gh:hover{color:var(--ac)}
+  .np{background:linear-gradient(135deg,#9b8cff,#c77dff);color:#05080b!important;padding:9px 16px;border-radius:6px;font-weight:600}
+  .np:hover{filter:brightness(1.12)}
+  @media(min-width:900px){nav .nl{display:flex;margin-left:20px}}
 
-  /* word-assembly split hero */
-  .hw{position:relative;min-height:92vh;overflow:hidden;padding:0}
-  #heroCanvas{position:absolute;inset:0;width:100%;height:100%;z-index:0;display:block}
-  .hw-scrim{position:absolute;inset:0;z-index:1;pointer-events:none;background:linear-gradient(90deg,var(--ink) 22%,color-mix(in srgb,var(--ink) 55%,transparent) 44%,transparent 62%)}
-  .hw-copy{position:relative;z-index:3;max-width:min(560px,52%);margin-left:max(24px,calc((100vw - var(--maxw))/2 + 24px));min-height:92vh;display:flex;flex-direction:column;justify-content:center;padding-right:20px}
-  .hw .tag{align-self:flex-start}
-  .hw h1{font-size:clamp(38px,5.4vw,68px);line-height:.97;font-weight:800;letter-spacing:-.035em;margin:22px 0 0}
-  .hw .hero-sub{margin:22px 0 0;opacity:1;animation:none;max-width:44ch}
-  .hw .hero-cta{opacity:1;animation:none;margin-top:30px}
-  @media(max-width:820px){.hw-copy{max-width:100%;margin-left:0;padding:0 24px}.hw-scrim{background:linear-gradient(180deg,var(--ink) 34%,transparent 74%)}}
+  /* section */
+  section{padding:clamp(70px,9vw,120px) 0;position:relative;border-top:1px solid var(--line)}
+  h2{font:800 clamp(30px,4.8vw,58px)/.98 var(--disp);text-transform:uppercase;letter-spacing:-.005em;color:var(--fg);max-width:16ch}
+  h2 .ac{color:var(--ac)} h2 .mut{color:var(--mut)}
+  .lead{max-width:56ch;color:var(--fg2);font-size:clamp(15px,1.35vw,17px);margin-top:20px;line-height:1.62}
+  .reveal{opacity:0;transform:translateY(16px);transition:opacity .7s cubic-bezier(.2,.7,.2,1),transform .7s cubic-bezier(.2,.7,.2,1)}
+  .reveal.in{opacity:1;transform:none}
 
   /* hero */
-  header{position:relative;padding:78px 0 40px}
-  .hero{display:grid;grid-template-columns:1.05fr .95fr;gap:48px;align-items:center}
-  @media(max-width:900px){.hero{grid-template-columns:1fr;gap:34px}}
-  .tag{display:inline-flex;align-items:center;gap:9px;padding:7px 14px;border:1px solid var(--line-2);border-radius:999px;font-family:var(--ff-mono);font-size:12.5px;color:var(--fg-2);background:color-mix(in srgb,var(--ink-2) 70%,transparent)}
-  .tag b{color:var(--mint);font-weight:600}
-  h1.hero-h{font-size:clamp(40px,7vw,74px);line-height:.98;font-weight:800;margin:22px 0 0}
-  h1.hero-h .l{display:block;overflow:hidden}
-  h1.hero-h .l span{display:block;transform:translateY(105%);animation:rise .9s cubic-bezier(.2,.7,.2,1) forwards}
-  h1.hero-h .l:nth-child(2) span{animation-delay:.09s}
-  h1.hero-h .l:nth-child(3) span{animation-delay:.18s}
-  @keyframes rise{to{transform:translateY(0)}}
-  .hero-sub{margin:24px 0 0;max-width:52ch;color:var(--fg-2);font-size:clamp(16px,2.1vw,19px);opacity:0;animation:fade .8s .5s forwards}
-  @keyframes fade{to{opacity:1}}
-  .hero-cta{margin-top:30px;display:flex;gap:14px;flex-wrap:wrap;opacity:0;animation:fade .8s .66s forwards}
-  .term{margin-top:26px;max-width:440px;border:1px solid var(--line);border-radius:13px;background:linear-gradient(180deg,var(--ink-2),var(--ink-1));overflow:hidden;opacity:0;animation:fade .8s .8s forwards}
-  .term .bar{display:flex;align-items:center;gap:7px;padding:10px 13px;border-bottom:1px solid var(--line)}
-  .term .bar i{width:10px;height:10px;border-radius:50%;background:var(--line-2)}
-  .term .bar i:nth-child(1){background:#ff5f57}.term .bar i:nth-child(2){background:#febc2e}.term .bar i:nth-child(3){background:#28c840}
-  .term .bar .f{margin-left:auto;font-family:var(--ff-mono);font-size:11px;color:var(--fg-3)}
-  .term .body{padding:14px 15px;font-family:var(--ff-mono);font-size:13.5px;line-height:1.7}
-  .term .p{color:var(--cyan)} .term .c{color:var(--fg)} .term .o{color:var(--fg-3)} .term .ok{color:var(--mint)}
-  .cur{display:inline-block;width:8px;height:15px;background:var(--iris-soft);vertical-align:-2px;animation:blink 1s steps(1) infinite}
-  @keyframes blink{50%{opacity:0}}
+  header{position:relative;overflow:hidden;border-top:none;padding:clamp(104px,15vh,150px) 0 0}
+  .grid-bg{position:absolute;inset:0;z-index:0;pointer-events:none;background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:54px 54px;-webkit-mask-image:radial-gradient(150% 100% at 60% -10%,#000 30%,transparent 78%);mask-image:radial-gradient(150% 100% at 60% -10%,#000 30%,transparent 78%)}
+  .glow{position:absolute;inset:0;z-index:0;pointer-events:none;opacity:.8;background:radial-gradient(420px circle at var(--mx,72%) var(--my,18%),rgba(139,140,255,.13),transparent 66%);transition:background .25s}
+  header .wrap{position:relative;z-index:1}
+  .hero{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);gap:clamp(28px,4vw,56px);align-items:center;padding-bottom:clamp(50px,7vw,86px)}
+  @media(max-width:940px){.hero{grid-template-columns:minmax(0,1fr);gap:36px}}
+  .badge{display:inline-flex;align-items:center;gap:9px;font:500 11px var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--fg2);border:1px solid var(--line);border-radius:4px;padding:7px 12px}
+  .badge .d{width:6px;height:6px;border-radius:50%;background:var(--ac);box-shadow:0 0 8px var(--ac)}
+  h1{font:800 clamp(27px,6.2vw,74px)/1 var(--disp);text-transform:uppercase;letter-spacing:-.01em;color:var(--fg);margin:22px 0 0}
+  h1 .ac{color:var(--ac)}
+  .hero-sub{margin:24px 0 0;max-width:48ch;color:var(--fg2);font-size:clamp(15px,1.4vw,17px);line-height:1.6}
+  .hero-sub .chip{font-family:var(--mono);font-size:.85em;color:var(--ac);background:rgba(139,140,255,.08);border:1px solid var(--line2);border-radius:4px;padding:1px 6px;white-space:nowrap}
+  .hero-cta{margin-top:30px;display:flex;gap:12px;flex-wrap:wrap}
+  .btn{display:inline-flex;align-items:center;gap:9px;font:700 13.5px var(--disp);text-transform:uppercase;letter-spacing:.02em;border-radius:6px;padding:14px 22px;transition:.16s;cursor:pointer}
+  .btn.p{background:linear-gradient(135deg,#9b8cff,#c77dff);color:#05080b;box-shadow:0 14px 40px -18px var(--ac)}
+  .btn.p:hover{filter:brightness(1.12);transform:translateY(-2px)}
+  .btn.s{border:1px solid var(--line2);color:var(--fg)}
+  .btn.s:hover{background:rgba(139,140,255,.06);border-color:var(--ac)}
+  .hero-meta{margin-top:24px;font:500 11px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--faint);display:flex;gap:14px;flex-wrap:wrap}
+  .hero-meta b{color:var(--fg2);font-weight:500}
+  .hero-note{margin-top:14px;font:500 12px var(--mono);color:var(--mut)}
+  .hero-note b{color:var(--ac);font-weight:500}
 
-  /* hero: plan-writing editor animation */
-  .tdot{width:7px;height:7px;border-radius:50%;background:var(--iris);display:inline-block;box-shadow:0 0 8px var(--iris)}
-  .stage-wrap{position:relative}
-  .editor{position:relative;border:1px solid var(--line);border-radius:16px;background:linear-gradient(180deg,var(--ink-2),var(--ink-1));box-shadow:0 34px 80px -34px #000;overflow:hidden;animation:efloat 7s ease-in-out infinite}
-  @keyframes efloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-9px)}}
-  .e-bar{display:flex;align-items:center;gap:7px;padding:11px 14px;border-bottom:1px solid var(--line)}
-  .e-bar i{width:10px;height:10px;border-radius:50%}
-  .e-bar i:nth-child(1){background:#ff5f57}.e-bar i:nth-child(2){background:#febc2e}.e-bar i:nth-child(3){background:#28c840}
-  .e-file{margin-left:6px;font-family:var(--ff-mono);font-size:12px;color:var(--fg-3)}
-  .e-badge{margin-left:auto;font-family:var(--ff-mono);font-size:11px;color:var(--mint);border:1px solid var(--line-2);border-radius:999px;padding:3px 10px;opacity:0;animation:efade .6s 4.9s forwards}
-  .e-body{padding:18px 18px 4px;font-size:15px;line-height:1.85}
-  .e-prompt{font-family:var(--ff-mono);font-size:13px;color:var(--cyan);margin-bottom:15px}
-  .e-caret2{display:inline-block;width:7px;height:13px;background:var(--iris-soft);vertical-align:-1px;margin-right:5px;animation:blink 1s steps(1) infinite}
-  .e-line{opacity:0;transform:translateY(8px);animation:writein .55s forwards}
-  .e-line+.e-line{margin-top:3px}
-  .l1{animation-delay:.5s}.l2{animation-delay:1.3s}.l3{animation-delay:2.1s}.l4{animation-delay:2.9s}.l5{animation-delay:3.9s}
-  @keyframes writein{to{opacity:1;transform:none}}
-  .e-line .h{font-family:var(--ff-disp);font-weight:700;color:var(--fg)}
-  .kw{position:relative;color:var(--fg);font-weight:600;white-space:nowrap}
-  .kw::after{content:"";position:absolute;left:0;right:100%;bottom:-3px;height:2px;border-radius:2px;background:linear-gradient(90deg,var(--iris),var(--cyan));box-shadow:0 0 9px color-mix(in srgb,var(--iris) 55%,transparent);animation:uline .5s forwards}
-  .k1::after{animation-delay:1.75s}.k2::after{animation-delay:2.55s}.k3::after{animation-delay:3.35s}
-  @keyframes uline{to{right:0}}
-  .e-stamp{display:inline-block;margin-left:10px;font-family:var(--ff-mono);font-size:11px;color:#0e2b16;background:var(--mint);border-radius:6px;padding:2px 9px;opacity:0;transform:scale(.7);animation:estamp .5s 4.5s cubic-bezier(.2,1.5,.4,1) forwards}
-  @keyframes estamp{to{opacity:1;transform:scale(1)}}
-  .e-cov{height:6px;background:var(--ink-3);margin:14px 18px 18px;border-radius:99px;overflow:hidden}
-  .e-cov span{display:block;height:100%;width:8%;background:linear-gradient(90deg,var(--iris),var(--cyan));border-radius:99px;animation:covfill 1.3s 4.7s cubic-bezier(.2,.7,.2,1) forwards}
-  @keyframes covfill{to{width:62%}}
-  @keyframes efade{to{opacity:1}}
+  /* terminal panel */
+  .term{position:relative;background:linear-gradient(180deg,#0a0c13,#070810);border:1px solid var(--line);overflow:hidden;box-shadow:0 30px 80px -40px rgba(0,0,0,.8)}
+  .term-bar{display:flex;align-items:center;gap:10px;height:40px;padding:0 14px;border-bottom:1px solid var(--line);background:#0a0c12}
+  .term-bar .dots{display:flex;gap:7px}
+  .term-bar .dot{width:11px;height:11px;border-radius:50%}
+  .term-bar .dot.r{background:#ff5f57}.term-bar .dot.y{background:#febc2e}.term-bar .dot.g{background:#28c840}
+  .term-bar .ttl{font:400 11.5px var(--mono);color:var(--fg2);letter-spacing:.02em;margin-left:4px}
+  .term-bar .ttl2{margin-left:auto;font:400 10px var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--mut)}
+  .term-body{padding:18px 20px;min-height:392px;font:400 13px/1.85 var(--mono);color:var(--fg2)}
+  .term-body .ln{white-space:pre-wrap;word-break:break-word}
+  .term-body .ln.sp{height:.6em}
+  .term-body .pr{color:var(--ac);font-weight:500}
+  .term-body .ok{color:var(--ac2)}
+  .term-body .k{color:var(--ac)}
+  .term-body .mut{color:var(--mut)}
+  .term-body .role{color:var(--fg);display:inline-block;min-width:96px;padding-top:0;text-align:left;letter-spacing:.04em}
+  .term-body .role::before,.term-body .role::after{display:none!important}
+  .term-body .st-run{color:var(--mut)}
+  .term-body .st-ok{color:var(--ac2)}
+  .term-body .pr-line{color:var(--fg)}
+  .term-body .cur{display:inline-block;width:8px;height:15px;background:var(--ac);vertical-align:-3px;margin-left:2px;animation:bl 1s steps(1) infinite}
+  @media(max-width:940px){.term-body{min-height:340px}}
 
-  /* stat band */
-  .stats{border-top:1px solid var(--line);border-bottom:1px solid var(--line);margin-top:46px;background:color-mix(in srgb,var(--ink-1) 60%,transparent)}
-  .stats .wrap{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;padding:30px 24px}
-  @media(max-width:760px){.stats .wrap{grid-template-columns:1fr 1fr;gap:22px}}
-  .stat .n{font-family:var(--ff-disp);font-weight:800;font-size:clamp(30px,5vw,46px);line-height:1;font-variant-numeric:tabular-nums}
-  .stat .k{margin-top:8px;font-family:var(--ff-mono);font-size:12px;color:var(--fg-2);letter-spacing:.04em}
+  /* HUD panel (legacy) */
+  .hud{position:relative;background:linear-gradient(180deg,#0a0f16,#070a0f);border:1px solid var(--line);padding:16px}
+  .hud .hb{border:1px solid var(--line);height:100%;padding:16px 18px}
+  .hud-top{display:flex;justify-content:space-between;align-items:center;font:400 10px var(--mono);letter-spacing:.1em;color:var(--mut);text-transform:uppercase;padding-bottom:14px;border-bottom:1px solid var(--line)}
+  .hud-top .d{color:var(--ac)}
+  .hud-main{display:flex;gap:18px;align-items:center;padding:18px 0}
+  .gauge{position:relative;width:112px;height:112px;flex:none}
+  .gauge svg{width:112px;height:112px;transform:rotate(-90deg)}
+  .gauge .tr{fill:none;stroke:rgba(255,255,255,.08);stroke-width:5}
+  .gauge .pr{fill:none;stroke:url(#gg);stroke-width:5;stroke-linecap:round;filter:drop-shadow(0 0 5px var(--ac));transition:stroke-dashoffset 1.6s cubic-bezier(.2,.7,.2,1)}
+  .gauge .gv{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+  .gauge .gv b{font:400 34px var(--bebas);color:var(--fg);line-height:.8;letter-spacing:.02em}
+  .gauge .gv span{font:400 8px var(--mono);letter-spacing:.16em;color:var(--mut);margin-top:3px}
+  .hud-r{min-width:0}
+  .hud-r .t{font:400 9px var(--mono);letter-spacing:.14em;color:var(--mut);text-transform:uppercase}
+  .hud-r .h{font:800 19px var(--disp);text-transform:uppercase;color:var(--ac);letter-spacing:-.01em;margin:5px 0 6px}
+  .hud-r .p{font-size:12px;color:var(--fg2);line-height:1.45}
+  .hud-cells{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+  .cell{border:1px solid var(--line);padding:9px 11px}
+  .cell .cl{font:400 8.5px var(--mono);letter-spacing:.12em;color:var(--mut);text-transform:uppercase}
+  .cell .cv{font:400 20px var(--bebas);color:var(--fg);letter-spacing:.02em;margin-top:3px;display:flex;align-items:baseline;gap:5px}
+  .cell .cv i{font:400 9px var(--mono);color:var(--ac2);font-style:normal}
+  .cell .cv .u{font:400 9px var(--mono);color:var(--mut)}
+  .hud-chart{border:1px solid var(--line);padding:12px}
+  .hud-chart .ch{display:flex;justify-content:space-between;font:400 9px var(--mono);letter-spacing:.1em;color:var(--mut);text-transform:uppercase;margin-bottom:10px}
+  .hud-chart .ch .op{color:var(--ac)}
+  .bars{display:flex;align-items:flex-end;gap:6px;height:52px}
+  .bars .bar{flex:1;background:#161d26;border-top:1px solid rgba(255,255,255,.06)}
+  .bars .bar.on{background:var(--ac);box-shadow:0 0 14px -3px var(--ac)}
+  .roles{display:flex;margin-top:14px}
+  .role{flex:1;position:relative;text-align:center;padding-top:17px;font:400 9.5px var(--mono);letter-spacing:.05em;text-transform:uppercase;color:var(--mut)}
+  .role::before{content:"";position:absolute;top:2px;left:50%;transform:translateX(-50%);width:10px;height:10px;border-radius:50%;background:#141c26;border:1px solid var(--line2);z-index:2}
+  .role::after{content:"";position:absolute;top:7px;left:50%;width:100%;height:1px;background:var(--line)}
+  .role:last-child::after{display:none}
+  .role.done{color:var(--fg2)}.role.done::before{background:var(--ac);border-color:var(--ac);box-shadow:0 0 8px var(--ac)}
+  .role.run{color:var(--ac)}.role.run::before{background:var(--ac);border-color:var(--ac);animation:pulse 1.4s ease-in-out infinite}
+  .hud-next{display:flex;align-items:center;gap:11px;margin-top:12px;border:1px solid var(--line);padding:10px 12px;font-size:12px;color:var(--fg2)}
+  .hud-next .nx{color:var(--ac);border-color:var(--line2)!important}
+  #prRow .done-t{display:none}#prRow.on .run-t{display:none}#prRow.on .done-t{display:inline}
+  #prRow .nx{color:var(--mut)}#prRow.on .nx{color:var(--ac2);border-color:color-mix(in srgb,var(--ac2) 40%,var(--line2))!important}
+  #prRow .rt{opacity:0;transition:opacity .3s}#prRow.on .rt{opacity:1;color:var(--ac2)}
+  #prRow .run-t{color:var(--mut)}
+  .hud-next .nx{font:400 15px var(--bebas);color:var(--ac);border:1px solid var(--line2);padding:2px 8px;letter-spacing:.04em}
+  .hud-next .rt{margin-left:auto;font:400 10px var(--mono);color:var(--mut)}
 
-  /* section scaffolding */
-  section{padding:82px 0;position:relative}
-  .sec-head{max-width:64ch}
-  h2{font-size:clamp(28px,4.4vw,44px);line-height:1.05;font-weight:800;margin-top:12px}
-  .lead{color:var(--fg-2);margin-top:16px;font-size:18px}
-  .reveal{opacity:0;transform:translateY(22px);transition:opacity .7s ease,transform .7s cubic-bezier(.2,.7,.2,1)}
-  .reveal.in{opacity:1;transform:none}
-  .reveal.d1{transition-delay:.08s}.reveal.d2{transition-delay:.16s}.reveal.d3{transition-delay:.24s}
+  /* stat row */
+  .band{border-top:1px solid var(--line)}
+  .stats{display:grid;grid-template-columns:repeat(4,1fr)}
+  .stat{padding:clamp(22px,3vw,30px) clamp(16px,2vw,26px);border-left:1px solid var(--line)}
+  .stat:first-child{border-left:none}
+  .stat .k{font:400 10px var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--mut)}
+  .stat .n{font:400 clamp(34px,4.4vw,52px) var(--bebas);color:var(--fg);letter-spacing:.02em;line-height:.9;margin-top:10px;font-variant-numeric:tabular-nums}
+  .stat .n .u{color:var(--ac)}
+  @media(max-width:640px){.stats{grid-template-columns:1fr 1fr}.stat:nth-child(3){border-left:none}.stat:nth-child(3),.stat:nth-child(4){border-top:1px solid var(--line)}}
 
-  /* problem */
-  .prob{display:grid;grid-template-columns:1fr 1fr;gap:22px;margin-top:40px}
-  @media(max-width:760px){.prob{grid-template-columns:1fr}}
-  .pcard{border:1px solid var(--line);border-radius:var(--r);background:linear-gradient(180deg,var(--ink-2),var(--ink-1));padding:26px}
-  .pcard .big{font-family:var(--ff-disp);font-weight:800;font-size:52px;line-height:1}
-  .pcard h3{font-size:20px;margin:14px 0 8px}
-  .pcard p{margin:0;color:var(--fg-2);font-size:15.5px}
+  /* keyword marquee */
+  .kw{border-top:1px solid var(--line);border-bottom:1px solid var(--line);background:var(--bg2);padding:20px 0;overflow:hidden;white-space:nowrap}
+  .kw .lb{display:inline-block;vertical-align:middle;margin-right:24px;font:400 10px var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--mut);padding-left:clamp(20px,4vw,44px)}
+  .kw .lb::before{content:"——— "}
+  .kw .track{display:inline-flex;vertical-align:middle;align-items:center;animation:marq 32s linear infinite}
+  .kw .track b{font:800 20px var(--disp);text-transform:uppercase;color:var(--fg);letter-spacing:.01em;margin:0 18px;opacity:.85}
+  .kw .track .dot{width:5px;height:5px;border-radius:50%;background:var(--ac);flex:none}
+  @keyframes marq{to{transform:translateX(-50%)}}
 
-  /* the loop */
-  .loop{display:flex;flex-wrap:wrap;align-items:stretch;gap:12px;margin-top:44px}
-  .loop .st{flex:1 1 150px;min-width:140px;border:1px solid var(--line);border-radius:14px;background:var(--ink-2);padding:18px 16px;position:relative;overflow:hidden}
-  .loop .st::before{content:attr(data-i);position:absolute;top:10px;right:12px;font-family:var(--ff-mono);font-size:11px;color:var(--fg-3)}
-  .loop .st .h{font-family:var(--ff-disp);font-weight:700;font-size:17px}
-  .loop .st .d{color:var(--fg-3);font-size:13px;margin-top:5px;font-family:var(--ff-mono)}
-  .loop .st .ic{font-size:20px}
-  .loop .ar{align-self:center;color:var(--cyan);font-size:22px}
-  @media(max-width:760px){.loop .ar{display:none}}
+  /* demo */
+  .demo-wrap{margin-top:36px;position:relative}
+  .dm{--b:#080b11;--p1:#070a0f;--p2:#0c1620;--ln:#182028;--l2:#222c36;--f:#e9f2f6;--f2:#8fa0ac;--f3:#5c6773;--v:#9b8cff;--vd:#6d5efc;--rd:#ff6b6b;--gr:#4ade80;
+    background:var(--b);border:1px solid var(--line);overflow:hidden;font-family:var(--body);color:var(--f)}
+  .dm *{scrollbar-width:none}.dm *::-webkit-scrollbar{display:none}
+  .dm-top{display:flex;align-items:center;gap:11px;height:48px;padding:0 15px;border-bottom:1px solid var(--ln);background:var(--p1)}
+  .dm-lo{width:24px;height:24px;border-radius:5px;background:linear-gradient(135deg,#9b8cff,#c77dff);display:grid;place-items:center;font:800 13px var(--disp);color:#05080b}
+  .dm-bd{font:800 15px var(--disp);text-transform:uppercase;letter-spacing:.02em;color:var(--v)} .dm-sl{font-size:12px;color:var(--f2)}
+  .dm-sp{margin-left:auto;display:flex;align-items:center;gap:7px;font:400 11px var(--mono);color:var(--f2)}
+  .dm-sp>span{border:1px solid var(--l2);border-radius:5px;padding:5px 9px}
+  .dm-live{display:inline-flex;align-items:center;gap:6px;border-color:color-mix(in srgb,var(--gr) 40%,var(--l2))!important;color:var(--gr)!important}
+  .dm-live i{width:6px;height:6px;border-radius:50%;background:var(--gr);box-shadow:0 0 7px var(--gr);animation:pulse 1.6s ease-in-out infinite}
+  @keyframes pulse{0%,100%{opacity:1}50%{opacity:.3}}
+  .dm-body{display:grid;grid-template-columns:172px 1fr 296px;min-height:404px}
+  .dm-c{padding:15px}.dm-sd{border-right:1px solid var(--ln)}.dm-rt{border-left:1px solid var(--ln)}
+  .dm-h{font:400 10px var(--mono);letter-spacing:.12em;color:var(--f3);text-transform:uppercase;margin-bottom:10px}
+  .dm-pi{font-size:13px;color:var(--f2);padding:7px 9px;border-radius:5px;margin-bottom:3px}
+  .dm-pi.on{background:color-mix(in srgb,var(--v) 12%,transparent);color:var(--f);border:1px solid color-mix(in srgb,var(--v) 28%,transparent)}
+  .dm-ch{font:400 10px var(--mono);color:var(--gr);border:1px solid color-mix(in srgb,var(--gr) 40%,var(--ln));border-radius:999px;padding:3px 9px;display:inline-block}
+  .dm-mn{padding:0;display:flex;flex-direction:column;min-width:0}
+  .dm-mh{padding:16px 18px 0}
+  .dm-ti{font:700 17px var(--disp)} .dm-pa{font:400 11px var(--mono);color:var(--f3);margin-top:5px}
+  .dm-ban{margin:13px 18px 0;display:flex;align-items:center;gap:9px;background:color-mix(in srgb,var(--v) 8%,var(--p2));border:1px solid color-mix(in srgb,var(--v) 22%,var(--ln));border-radius:6px;padding:9px 12px;font-size:12.5px}
+  .dm-num{width:20px;height:20px;border-radius:50%;background:var(--v);display:grid;place-items:center;font:700 10px var(--disp);color:#05080b;flex:none}
+  .dm-ep{display:flex;gap:8px;padding:12px 18px 0;font-size:12.5px;color:var(--f2)}
+  .dm-ep .on{color:var(--f);background:var(--p2);border:1px solid var(--ln);border-bottom:none;border-radius:5px 5px 0 0;padding:4px 10px}
+  .dm-ed{flex:1;margin:0 18px;padding:12px 0;font:400 12.5px var(--mono);line-height:1.7;color:var(--f);white-space:pre-wrap;overflow:hidden;min-height:0}
+  .dm-cx{display:inline-block;width:6px;height:13px;background:var(--v);vertical-align:-2px;animation:bl 1s steps(1) infinite}
+  @keyframes bl{50%{opacity:0}}
+  .dm-tb{display:flex;gap:2px;padding:0 18px;border-top:1px solid var(--ln);height:42px;align-items:center;overflow:hidden}
+  .dm-t{font-size:11.5px;color:var(--f2);padding:0 9px} .dm-t.on{color:var(--f);border-bottom:2px solid var(--v);height:42px;display:flex;align-items:center}
+  .dm-t .c{color:var(--f3);font-size:10px}.dm-t .c.r{color:var(--rd)}.dm-t .c.g{color:var(--gr)}
+  .dm-st{padding:12px 18px;border-top:1px solid var(--ln);font-size:12px;color:var(--f2)}
+  .dm-pb{margin-top:9px;display:inline-block;font:700 11px var(--disp);text-transform:uppercase;letter-spacing:.03em;background:var(--v);color:#05080b;padding:8px 14px;border-radius:5px}
+  .dm-in{margin:0 12px 12px;border:1.5px solid var(--v);border-radius:8px;background:var(--p1);padding:11px 12px;font-size:12.5px;color:var(--f3)}
+  .dm-il{font:400 13px var(--body);color:var(--f2);line-height:1.55}.dm-il b{color:var(--f)}.dm-il .k{color:var(--v)}
+  .dm-tr{font:400 11px var(--mono);color:var(--f3);letter-spacing:.06em;margin:16px 0 9px}
+  .dm-cc{border:1px solid var(--l2);border-radius:6px;padding:10px 12px;font-size:12.5px;margin-bottom:8px;color:var(--f)}
+  @media(max-width:900px){.dm-body{grid-template-columns:1fr}.dm-sd,.dm-rt{display:none}}
 
-  /* spotlight (zigzag) */
-  .spot{display:grid;grid-template-columns:1fr 1fr;gap:44px;align-items:center;margin-top:72px}
-  .spot:first-of-type{margin-top:48px}
-  .spot.rev .viz{order:2}
-  @media(max-width:840px){.spot{grid-template-columns:1fr;gap:26px}.spot.rev .viz{order:0}}
-  .spot .tx .k{font-family:var(--ff-mono);font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:var(--cyan)}
-  .spot .tx h3{font-size:clamp(24px,3.4vw,32px);margin:12px 0 0;font-weight:800}
-  .spot .tx p{color:var(--fg-2);margin:14px 0 0;font-size:16.5px}
-  .spot .tx ul{margin:16px 0 0;padding:0;list-style:none;display:grid;gap:9px}
-  .spot .tx li{display:flex;gap:10px;align-items:flex-start;color:var(--fg-2);font-size:14.5px}
-  .spot .tx li b{color:var(--fg);font-weight:600}
-  .spot .tx li .chk{color:var(--mint);flex:none;margin-top:2px}
-  .viz{border:1px solid var(--line);border-radius:18px;background:linear-gradient(180deg,var(--ink-2),var(--ink-1));padding:22px;min-height:250px;position:relative;overflow:hidden}
-  .viz .vlabel{position:absolute;top:14px;left:16px;font-family:var(--ff-mono);font-size:11px;color:var(--fg-3);letter-spacing:.05em}
+  /* gap figures */
+  .split{display:grid;grid-template-columns:1fr 1fr;margin-top:38px;border:1px solid var(--line)}
+  .split>div{padding:clamp(26px,3.5vw,40px);border-left:1px solid var(--line)}
+  .split>div:first-child{border-left:none}
+  .split .big{font:400 clamp(52px,8vw,104px) var(--bebas);color:var(--ac);letter-spacing:.01em;line-height:.82}
+  .split h3{font:800 16px var(--disp);text-transform:uppercase;letter-spacing:.01em;margin:16px 0 9px;color:var(--fg)}
+  .split p{color:var(--fg2);font-size:14px;max-width:44ch;line-height:1.6}
+  .split p .mono{font-family:var(--mono);font-size:12px;color:var(--ac);background:rgba(139,140,255,.07);padding:1px 5px}
+  @media(max-width:640px){.split{grid-template-columns:1fr}.split>div{border-left:none;border-top:1px solid var(--line)}.split>div:first-child{border-top:none}}
 
-  /* paper inset (the learn-every-feature moment) */
-  .paper{background:var(--paper);color:var(--paper-ink);border:1px solid var(--paper-line);border-radius:14px;padding:26px 26px 22px;font-family:var(--ff-body);box-shadow:0 30px 60px -30px rgba(0,0,0,.6)}
-  .paper .pt{font-family:var(--ff-mono);font-size:11px;color:var(--paper-2);letter-spacing:.08em;text-transform:uppercase}
-  .paper h4{font-family:var(--ff-disp);font-weight:700;font-size:20px;margin:8px 0 12px;color:var(--paper-ink)}
-  .paper p{margin:0 0 10px;font-size:14.5px;color:#3a352c;line-height:1.65}
-  .u{border-bottom:2px solid var(--iris);padding-bottom:1px;font-weight:600;color:var(--paper-ink);cursor:help;position:relative}
-  .u.c2{border-color:var(--mint)}.u.c3{border-color:var(--amber)}
-  .paper .foot{margin-top:14px;display:flex;gap:8px;flex-wrap:wrap}
-  .chip{font-family:var(--ff-mono);font-size:11px;background:#e7e1d0;color:#4a4436;border:1px solid var(--paper-line);border-radius:6px;padding:4px 8px}
+  /* module explorer */
+  .expl{display:grid;grid-template-columns:300px 1fr;border:1px solid var(--line);margin-top:38px}
+  @media(max-width:820px){.expl{grid-template-columns:1fr}}
+  .ex-list{border-right:1px solid var(--line)}
+  @media(max-width:820px){.ex-list{border-right:none;border-bottom:1px solid var(--line);display:grid;grid-template-columns:1fr 1fr}}
+  .ex-i{display:flex;gap:13px;padding:16px 18px;border-bottom:1px solid var(--line);cursor:pointer;transition:background .15s;position:relative}
+  .ex-i:last-child{border-bottom:none}
+  .ex-i:hover{background:var(--panel)}
+  .ex-i.on{background:var(--panel2)}
+  .ex-i.on::before{content:"";position:absolute;left:0;top:0;bottom:0;width:2px;background:var(--ac);box-shadow:0 0 10px var(--ac)}
+  .ex-i .no{font:400 13px var(--mono);color:var(--mut);flex:none;padding-top:2px}
+  .ex-i.on .no{color:var(--ac)}
+  .ex-i .cat{font:400 9px var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--mut)}
+  .ex-i .tt{font:600 14px var(--body);color:var(--fg);margin-top:3px}
+  .ex-i .ar{margin-left:auto;color:var(--ac);opacity:0;transition:.15s}
+  .ex-i.on .ar{opacity:1}
+  .ex-d{padding:clamp(22px,3vw,34px);position:relative;min-height:360px}
+  .ex-d .mk{font:400 10px var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--mut)}
+  .ex-d .mk b{color:var(--ac);font-weight:400}
+  .ex-d h3{font:800 clamp(22px,2.6vw,30px) var(--disp);text-transform:uppercase;letter-spacing:-.005em;color:var(--fg);margin:12px 0 12px}
+  .ex-d .dsc{color:var(--fg2);font-size:14.5px;max-width:52ch;line-height:1.6}
+  .ex-feats{margin-top:20px;display:grid;gap:9px}
+  .ex-feats .f{display:flex;gap:11px;align-items:flex-start;font-size:13.5px;color:var(--fg2)}
+  .ex-feats .f svg{width:15px;height:15px;stroke:var(--ac);fill:none;stroke-width:2;flex:none;margin-top:3px}
+  .ex-feats .f b{color:var(--fg);font-weight:600}
+  .ex-cells{display:grid;grid-template-columns:repeat(3,1fr);margin-top:24px;border:1px solid var(--line)}
+  .ex-cells .c{padding:14px 16px;border-left:1px solid var(--line)}.ex-cells .c:first-child{border-left:none}
+  .ex-cells .cl{font:400 9px var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--mut)}
+  .ex-cells .cv{font:800 15px var(--disp);text-transform:uppercase;color:var(--fg);margin-top:6px;letter-spacing:.01em}
+  .ex-cells .cv.ac{color:var(--ac)}
 
-  /* coverage meter viz */
-  .meter{margin-top:6px}
-  .meter .row{display:flex;align-items:center;gap:12px;margin-top:14px;font-family:var(--ff-mono);font-size:12px;color:var(--fg-2)}
-  .meter .track{flex:1;height:8px;border-radius:99px;background:var(--ink-3);overflow:hidden}
-  .meter .fill{height:100%;border-radius:99px;background:linear-gradient(90deg,var(--iris),var(--cyan));width:0;transition:width 1.1s cubic-bezier(.2,.7,.2,1)}
-  .meter .fill.mint{background:linear-gradient(90deg,var(--mint),var(--cyan))}
-  .meter .fill.amber{background:linear-gradient(90deg,var(--amber),var(--rose))}
-  .in .meter .fill[data-w]{width:var(--w)}
-  .gaps{margin-top:18px;display:grid;gap:8px}
-  .gap{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--fg-2);border:1px solid var(--line);border-radius:9px;padding:9px 11px;background:var(--ink-2)}
-  .gap .plus{margin-left:auto;font-family:var(--ff-mono);color:var(--iris-soft);font-size:11px;border:1px solid var(--line-2);border-radius:6px;padding:2px 7px}
+  /* steps */
+  .steps{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:38px}
+  @media(max-width:820px){.steps{grid-template-columns:1fr}}
+  .stp{border:1px solid var(--line);padding:26px 24px;position:relative}
+  .stp .no{font:400 clamp(40px,4vw,54px) var(--bebas);color:var(--ac);line-height:.8;letter-spacing:.02em}
+  .stp .mock{margin:22px 0;border:1px solid var(--line);background:var(--panel);padding:14px;font-family:var(--mono);font-size:11.5px;color:var(--fg2);min-height:120px}
+  .stp .mock .row{display:flex;justify-content:space-between;padding:5px 0;border-bottom:1px solid var(--line)}
+  .stp .mock .row:last-child{border-bottom:none}
+  .stp .mock .row .lb{color:var(--mut)}
+  .stp .mock .row .vl{color:var(--fg)}
+  .stp .mock .chk{color:var(--ac)}
+  .stp .mock .pipe{display:flex;align-items:center;gap:6px;flex-wrap:wrap;color:var(--fg)}
+  .stp .mock .pipe .g{color:var(--ac)}
+  .stp .mock .in{border:1px solid var(--line2);padding:8px 10px;color:var(--fg);margin-bottom:8px}
+  .stp .mock .sc{display:flex;gap:5px;margin-top:8px}
+  .stp .mock .sc b{flex:1;text-align:center;padding:6px 0;border:1px solid var(--line);color:var(--mut);font-weight:400}
+  .stp .mock .sc b.on{background:var(--ac);color:#05080b;border-color:var(--ac)}
+  .stp h4{font:800 15px var(--disp);text-transform:uppercase;letter-spacing:.02em;color:var(--fg)}
+  .stp p{color:var(--fg2);font-size:13.5px;margin-top:8px;line-height:1.55}
 
-  /* usage viz bars */
-  .bars{display:flex;align-items:flex-end;gap:6px;height:120px;margin-top:20px}
-  .bars .b{flex:1;border-radius:6px 6px 0 0;background:linear-gradient(180deg,var(--iris),color-mix(in srgb,var(--iris) 20%,var(--ink-2)));transform:scaleY(.15);transform-origin:bottom;transition:transform .8s cubic-bezier(.2,.7,.2,1)}
-  .in .bars .b{transform:scaleY(var(--s,1))}
-  .ustat{display:flex;gap:18px;margin-top:16px;flex-wrap:wrap;font-family:var(--ff-mono);font-size:12px;color:var(--fg-2)}
-  .ustat b{display:block;font-family:var(--ff-disp);font-weight:800;font-size:24px;color:var(--fg)}
-
-  /* everything grid */
-  .egrid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:44px}
-  @media(max-width:900px){.egrid{grid-template-columns:1fr 1fr}}
-  @media(max-width:560px){.egrid{grid-template-columns:1fr}}
-  .fx{border:1px solid var(--line);border-radius:14px;background:var(--ink-2);padding:20px;transition:transform .18s ease,border-color .18s ease,box-shadow .18s ease;position:relative;overflow:hidden}
-  .fx::after{content:"";position:absolute;inset:0;background:radial-gradient(240px 120px at 100% 0,color-mix(in srgb,var(--iris) 14%,transparent),transparent 70%);opacity:0;transition:opacity .2s}
-  .fx:hover{transform:translateY(-4px);border-color:var(--line-2);box-shadow:0 20px 40px -24px #000}
-  .fx:hover::after{opacity:1}
-  .fx .ic{font-size:22px}
-  .fx h3{font-size:17px;margin:12px 0 6px;font-weight:700}
-  .fx p{margin:0;color:var(--fg-2);font-size:14px}
-  .fx .tagm{position:absolute;top:16px;right:16px;font-family:var(--ff-mono);font-size:9.5px;letter-spacing:.08em;color:var(--fg-3);text-transform:uppercase}
-
-  /* comparison */
-  .cmp{margin-top:40px;overflow-x:auto;border:1px solid var(--line);border-radius:16px}
-  table{width:100%;border-collapse:collapse;min-width:640px;font-size:14.5px}
-  th,td{padding:15px 18px;text-align:left;border-bottom:1px solid var(--line)}
-  thead th{background:var(--ink-2);font-family:var(--ff-mono);font-size:12px;letter-spacing:.05em;color:var(--fg-2);font-weight:500}
-  thead th.hl{color:var(--fg)}
+  /* tables */
+  .tbl{margin-top:38px;border:1px solid var(--line);overflow:hidden}
+  .tbl-sc{overflow-x:auto}
+  table{width:100%;border-collapse:collapse;min-width:640px}
+  th,td{padding:15px 20px;text-align:left;font-size:14px;border-bottom:1px solid var(--line)}
+  thead th{font:400 10.5px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--mut)}
+  thead th.hl{color:var(--ac)}
+  td.f{color:var(--fg)}
+  .col-ac{background:rgba(139,140,255,.05)}
+  .yes{color:var(--ac);font-weight:700}
+  .no{color:var(--faint)}
+  td.g{color:var(--ac2);font-family:var(--mono);font-size:12.5px}
   tbody tr:last-child td{border-bottom:none}
-  td.f{font-weight:600;color:var(--fg)}
-  .yes{color:var(--mint);font-weight:700} .naw{color:var(--fg-3)}
-  .cw{background:color-mix(in srgb,var(--iris) 8%,transparent)}
 
-  /* trust */
-  .trust{margin-top:36px;border:1px solid var(--line);border-radius:16px;overflow:hidden}
-  .trust td.g{color:var(--mint);font-weight:600;font-family:var(--ff-mono);font-size:13px}
-  .trust table{min-width:560px}
+  /* cta */
+  .install{margin-top:38px;max-width:640px;display:flex;align-items:center;gap:12px;border:1px solid var(--line2);background:var(--bg2);padding:15px 18px;font:400 14px var(--mono);color:var(--fg)}
+  .install .p{color:var(--ac)} .install code{flex:1;min-width:0;overflow:auto;white-space:nowrap;color:var(--fg2)}
+  .install button{cursor:pointer;background:var(--ac);color:#05080b;border:none;padding:8px 13px;font:700 11px var(--disp);text-transform:uppercase;letter-spacing:.04em}
+  .cbtns{display:flex;gap:14px;margin-top:22px;flex-wrap:wrap}
 
-  /* install / cta band */
-  .install{margin:0 auto;max-width:520px;display:flex;align-items:center;gap:10px;background:var(--ink-2);border:1px solid var(--line-2);border-radius:12px;padding:13px 15px;font-family:var(--ff-mono);font-size:15px}
-  .install .p{color:var(--cyan)} .install code{flex:1;color:var(--fg);white-space:nowrap;overflow:auto}
-  .install button{cursor:pointer;background:var(--ink-3);border:1px solid var(--line-2);border-radius:8px;color:var(--fg-2);padding:6px 11px;font-size:12px;font-family:var(--ff-mono)}
-  .install button:hover{color:var(--fg);border-color:var(--iris)}
-  .band{position:relative;text-align:center;border:1px solid var(--line);border-radius:24px;padding:66px 24px;overflow:hidden;background:linear-gradient(180deg,var(--ink-2),var(--ink-1))}
-  .band::before{content:"";position:absolute;inset:auto -10% -70%;height:420px;background:radial-gradient(560px 260px at 50% 100%,color-mix(in srgb,var(--iris) 28%,transparent),transparent 68%)}
-  .band h2,.band p,.band .install,.band .hero-cta{position:relative}
-  .band .hero-cta{justify-content:center;margin-top:26px}
+  footer{padding:40px 0;border-top:1px solid var(--line)}
+  footer .wrap{display:flex;gap:22px;flex-wrap:wrap;align-items:center;font:500 12.5px var(--mono);color:var(--mut)}
+  footer a{color:var(--fg2)}footer a:hover{color:var(--ac)}
+  footer .sp{margin-left:auto;color:var(--faint)}
 
-  /* momentum / live npm */
-  .mo{display:grid;grid-template-columns:1fr 1fr;gap:44px;align-items:center;border:1px solid var(--line);border-radius:20px;background:linear-gradient(180deg,var(--ink-2),var(--ink-1));padding:36px;position:relative;overflow:hidden}
-  .mo::before{content:"";position:absolute;inset:auto -20% -80% auto;width:60%;height:300px;background:radial-gradient(closest-side,color-mix(in srgb,var(--iris) 16%,transparent),transparent);pointer-events:none}
-  @media(max-width:840px){.mo{grid-template-columns:1fr;gap:26px}}
-  .mo-left h2{font-size:clamp(24px,3.6vw,34px);margin-top:12px}
-  .mo-stats{display:flex;gap:30px;flex-wrap:wrap}
-  .ms .msn{font-family:var(--ff-disp);font-weight:800;font-size:clamp(30px,5vw,46px);line-height:1;font-variant-numeric:tabular-nums;background:linear-gradient(100deg,var(--iris-soft),var(--cyan));-webkit-background-clip:text;background-clip:text;color:transparent;min-height:1em}
-  .ms .msk{font-family:var(--ff-mono);font-size:12px;color:var(--fg-2);margin-top:7px;letter-spacing:.03em}
-  .spark{width:100%;height:70px;margin-top:22px;display:block}
-  .mo-cap{font-size:11px;color:var(--fg-3);margin-top:8px;display:flex;align-items:center;gap:7px}
-  .mo-cap .live{width:7px;height:7px;border-radius:50%;background:var(--mint);box-shadow:0 0 0 0 color-mix(in srgb,var(--mint) 70%,transparent);animation:ping 2s ease-out infinite}
-  @keyframes ping{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--mint) 60%,transparent)}70%{box-shadow:0 0 0 8px transparent}100%{box-shadow:0 0 0 0 transparent}}
-
-  footer{border-top:1px solid var(--line);padding:40px 0;color:var(--fg-3);font-size:14px}
-  footer .wrap{display:flex;gap:20px;flex-wrap:wrap;align-items:center}
-  footer a{color:var(--fg-2)} footer a:hover{color:var(--fg)}
-  footer .sp{margin-left:auto}
-  .dim{color:var(--fg-3)}
-
-  @media (prefers-reduced-motion: reduce){
-    *,*::before,*::after{animation:none!important;transition:none!important}
-    .reveal{opacity:1;transform:none}
-    h1.hero-h .l span{transform:none}
-    .hero-sub,.hero-cta,.term{opacity:1}
-    .e-line,.e-badge,.e-stamp{opacity:1;transform:none}
-    .kw::after{right:0}
-    .e-cov span{width:62%}
-    .meter .fill[data-w]{width:var(--w)}
+  /* ---- responsive ---- */
+  html{overflow-x:hidden}
+  .hero>div{min-width:0}
+  img,svg,video,canvas{max-width:100%}
+  @media(max-width:820px){
+    h2{max-width:100%}
+    .lead{max-width:100%}
   }
+  @media(max-width:600px){
+    section{padding:clamp(52px,12vw,72px) 0}
+    h1{letter-spacing:-.012em}
+    .badge{font-size:10px;letter-spacing:.07em;padding:6px 10px}
+    .hero-sub{font-size:15.5px;max-width:100%}
+    .hero-meta{gap:10px 14px}
+    .kick{font-size:10.5px;letter-spacing:.1em;gap:9px}
+    .kick::after{max-width:120px}
+    .term-body{font-size:11.5px;line-height:1.75;padding:15px 15px;min-height:auto}
+    .term-bar .ttl2{display:none}
+    .term-body .role{min-width:84px}
+    .ex-list{grid-template-columns:1fr}
+    .split .big{font-size:clamp(44px,14vw,72px)}
+    .stp .no{font-size:44px}
+  }
+  @media(max-width:520px){
+    nav{height:58px}
+    nav .rt .gh{display:none}
+    nav .wrap{gap:10px}
+    .brand{font-size:15px;gap:8px}
+    .brand .mk{width:24px;height:24px}
+    .np{padding:8px 13px;font-size:12px}
+    header{padding-top:92px}
+    .hero-cta{gap:10px;width:100%}
+    .hero-cta .btn{flex:1 1 auto;justify-content:center;padding:13px 14px;font-size:12.5px}
+    .install{flex-wrap:wrap;font-size:12.5px}
+    .install code{flex:1 1 100%;order:3}
+  }
+  @media(max-width:380px){
+    .stat{padding:18px 14px}
+    .stat .n{font-size:30px}
+    .badge{font-size:9px}
+  }
+  @media (prefers-reduced-motion: reduce){*{animation:none!important}.reveal{opacity:1;transform:none}.rail,.glow{display:none}.gauge .pr{transition:none}}
 </style>
 </head>
 <body>
-<div class="grid-bg"></div>
-<div class="aura"></div>
+<div class="rail" id="rail"></div>
 
 <nav>
   <div class="wrap">
-    <a class="brand" href="#top"><span class="mk"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5C12.2 4.7 12.55 5.05 14.75 5.25 12.55 5.45 12.2 5.8 12 8 11.8 5.8 11.45 5.45 9.25 5.25 11.45 5.05 11.8 4.7 12 2.5Z" fill="#17100d"/><g fill="none" stroke="#17100d" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 20 12 9l5.5 11"/><path d="M8.7 15.5h6.6"/></g></svg></span>Adeptly</a>
+    <a class="brand" href="#top"><span class="mk"><svg viewBox="0 0 24 24"><path d="M6.5 18.5 12 7l5.5 11.5" fill="none" stroke="#05080b" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M8.7 15h6.6" stroke="#05080b" stroke-width="2.4" stroke-linecap="round"/></svg></span>Adeptly</a>
     <div class="nl">
-      <a class="hs" href="#loop">How it works</a>
-      <a class="hs" href="#spotlight">Features</a>
-      <a class="hs" href="#why">Why</a>
-      <a class="hs" href="#trust">Trust</a>
-      <a class="btn btn-ghost" href="https://github.com/ShopDevX/adeptlydev" target="_blank" rel="noopener">GitHub ★</a>
+      <a href="#see">See it live</a><a href="#features">Features</a><a href="#how">How it works</a><a href="#why">Why</a>
+    </div>
+    <div class="rt">
+      <a class="gh" href="https://github.com/ShopDevX/adeptlydev" target="_blank" rel="noopener">GitHub ★</a>
+      <a class="np" href="https://www.npmjs.com/package/adeptly" target="_blank" rel="noopener">npx adeptly</a>
     </div>
   </div>
 </nav>
 
-<header id="top" class="hw">
-  <canvas id="heroCanvas" aria-hidden="true"></canvas>
-  <div class="hw-scrim"></div>
-  <div class="hw-copy">
-    <span class="tag"><span class="tdot"></span> v0.9 · MIT · <b>local-first</b></span>
-    <h1>Plan it. <span class="grad">Learn every feature.</span> Run it as a crew.</h1>
-    <p class="hero-sub">A sentence becomes a full plan with the right Claude&nbsp;Code features baked in — then Adeptly runs it and shows what you spent. All local. No API key.</p>
-    <div class="hero-cta">
-      <a class="btn btn-primary" href="#start">Get started</a>
-      <a class="btn" href="https://www.npmjs.com/package/adeptly" target="_blank" rel="noopener">View on npm ↗</a>
+<header id="top">
+  <div class="grid-bg"></div><div class="glow" id="glow"></div>
+  <div class="wrap">
+    <div class="hero">
+      <div>
+        <span class="badge"><span class="d"></span> Plan-first companion for Claude&nbsp;Code</span>
+        <h1>Plan it.<br><span class="ac">Learn every feature.</span><br>Run it as a crew.</h1>
+        <p class="hero-sub">A sentence becomes a full plan — with the right Claude&nbsp;Code features baked into every section. Then Adeptly runs it as a role crew and shows what you spent. All local, from your own <span class="chip">claude</span> CLI. No API key.</p>
+        <div class="hero-cta">
+          <a class="btn p" href="https://www.npmjs.com/package/adeptly" target="_blank" rel="noopener">Start with npx adeptly →</a>
+          <a class="btn s" href="https://github.com/ShopDevX/adeptlydev" target="_blank" rel="noopener">View on GitHub</a>
+        </div>
+        <div class="hero-meta"><span>◇ <b>MIT</b></span><span>◇ <b>No API key</b></span><span>◇ <b>Local-first</b></span><span>◇ <b>No telemetry</b></span></div>
+        <p class="hero-note"><b>New in v0.10</b> — Verify catches it when Claude ignores the plan, and Limits shows your 5-hour budget before you run.</p>
+      </div>
+      <div class="term" aria-hidden="true">
+        <span class="cn tl"></span><span class="cn tr"></span><span class="cn bl"></span><span class="cn br"></span>
+        <div class="term-bar"><span class="dots"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span></span><span class="ttl">adeptly — ~/projects/api</span><span class="ttl2">plan → crew → PR</span></div>
+        <div class="term-body" id="termBody"></div>
+      </div>
     </div>
   </div>
 </header>
 
-<div class="stats">
+<!-- STATS -->
+<div class="band">
   <div class="wrap">
-    <div class="stat"><div class="n grad" data-count="34" data-suffix="+">0</div><div class="k">Claude Code features, catalogued</div></div>
-    <div class="stat"><div class="n" data-count="0">0</div><div class="k">API keys · backends · accounts</div></div>
-    <div class="stat"><div class="n" data-count="100" data-suffix="%">0</div><div class="k">local — code never leaves your box</div></div>
-    <div class="stat"><div class="n" data-count="7" data-suffix="/7">0</div><div class="k">crew roles, dry-run by default</div></div>
+    <div class="stats reveal">
+      <div class="stat"><div class="k">Total installs</div><div class="n" id="dl-total" data-fallback="2517">2,517</div></div>
+      <div class="stat"><div class="k">Last 30 days</div><div class="n" id="dl-month" data-fallback="776">776</div></div>
+      <div class="stat"><div class="k">GitHub stars</div><div class="n" id="gh-stars" data-fallback="62">62</div></div>
+      <div class="stat"><div class="k">API keys required</div><div class="n"><span class="u">0</span></div></div>
+    </div>
   </div>
 </div>
 
-<!-- problem -->
-<section id="why-gap">
+<!-- KEYWORD MARQUEE -->
+<div class="kw">
+  <span class="lb">Built on your own CLI</span>
+  <span class="track"><b>Plan Mode</b><span class="dot"></span><b>Subagents</b><span class="dot"></span><b>Skills</b><span class="dot"></span><b>Hooks</b><span class="dot"></span><b>MCP</b><span class="dot"></span><b>/Security-review</b><span class="dot"></span><b>Crew</b><span class="dot"></span><b>Delegate</b><span class="dot"></span><b>Verify</b><span class="dot"></span><b>Auto-memory</b><span class="dot"></span><b>Plan Mode</b><span class="dot"></span><b>Subagents</b><span class="dot"></span><b>Skills</b><span class="dot"></span><b>Hooks</b><span class="dot"></span><b>MCP</b><span class="dot"></span><b>/Security-review</b><span class="dot"></span><b>Crew</b><span class="dot"></span><b>Delegate</b><span class="dot"></span><b>Verify</b><span class="dot"></span><b>Auto-memory</b><span class="dot"></span></span>
+</div>
+
+<!-- SEE IT -->
+<section id="see">
   <div class="wrap">
-    <div class="sec-head reveal"><span class="eyebrow">The gap</span>
-      <h2>You're paying for Claude&nbsp;Code.<br>You're using a sliver of it.</h2>
-      <p class="lead">Plan Mode, subagents, skills, hooks, MCP, auto-memory — most people never find them. And when a few devs share a repo, nobody knows the plan until the PR lands. Adeptly closes both gaps.</p>
-    </div>
-    <div class="prob">
-      <div class="pcard reveal"><div class="big grad">~15%</div><h3>of Claude Code, actually used</h3><p>Adeptly names the exact features your plan should use — inline, with hover explanations — so you learn them by reading your own plans. A live <b style="color:var(--fg)">Coverage</b> score makes it measurable.</p></div>
-      <div class="pcard reveal d1"><div class="big grad">$0</div><h3>new trust surface</h3><p>Adeptly is a thin GUI over your local <span class="mono">claude</span> CLI. Plans live as markdown in git — that's the whole team-sync model. Nothing new leaves your machine.</p></div>
-    </div>
-  </div>
-</section>
-
-<!-- loop -->
-<section id="loop">
-  <div class="wrap">
-    <div class="sec-head reveal"><span class="eyebrow">The loop</span><h2>A sentence in. A pull request out.</h2>
-      <p class="lead">One plan-first workflow — and you can stop, hand off, or take over at any step.</p></div>
-    <div class="loop reveal d1">
-      <div class="st" data-i="01"><div class="ic">💬</div><div class="h">Describe</div><div class="d">say what to build</div></div>
-      <div class="ar">→</div>
-      <div class="st" data-i="02"><div class="ic">🗺️</div><div class="h">Plan + Recipe</div><div class="d">features named inline</div></div>
-      <div class="ar">→</div>
-      <div class="st" data-i="03"><div class="ic">✅</div><div class="h">Approve</div><div class="d">draft → approved</div></div>
-      <div class="ar">→</div>
-      <div class="st" data-i="04"><div class="ic">👥</div><div class="h">Crew</div><div class="d">build · test · review</div></div>
-      <div class="ar">→</div>
-      <div class="st" data-i="05"><div class="ic">🚀</div><div class="h">PR</div><div class="d">branch pushed</div></div>
-    </div>
-  </div>
-</section>
-
-<!-- spotlights -->
-<section id="spotlight">
-  <div class="wrap">
-    <div class="sec-head reveal"><span class="eyebrow">What makes it different</span><h2>The only tool that <span class="grad">explains</span> Claude&nbsp;Code — and runs it.</h2></div>
-
-    <!-- 1: learn every feature (paper) -->
-    <div class="spot reveal">
-      <div class="tx">
-        <div class="k">Learn by reading your own plans</div>
-        <h3>Every feature, named where it belongs</h3>
-        <p>Adeptly writes the plan and underlines the exact Claude&nbsp;Code features to use — right in the sections they apply to. Hover any one for what it is and why it's here. Nobody else explains Claude Code like this.</p>
-        <ul>
-          <li><span class="chk">◆</span><span><b>Plan Mode</b>, subagents, skills, hooks, MCP, /security-review, auto-memory — all in context</span></li>
-          <li><span class="chk">◆</span><span>A numbered suggestion strip: <b>"line 19 → /security-review matched 'password'"</b></span></li>
-          <li><span class="chk">◆</span><span>A 30+ feature catalogue you can <b>refresh from your own CLI</b></span></li>
-        </ul>
-      </div>
-      <div class="viz" style="background:none;border:none;padding:0">
-        <div class="paper">
-          <div class="pt">docs/plans/passkeys.md</div>
-          <h4>Add passkeys to the auth flow</h4>
-          <p>Start in <span class="u">Plan Mode</span> before writing code — the change spans sessions and middleware.</p>
-          <p>Map the current flow with an <span class="u c2">Explore subagent</span>, then implement behind a flag.</p>
-          <p>Run <span class="u c3">/security-review</span> before merging the session-token changes.</p>
-          <div class="foot"><span class="chip">Plan Mode</span><span class="chip">Explore</span><span class="chip">/security-review</span><span class="chip">+ hover to learn</span></div>
+    <div class="kick reveal"><span class="s">§ 01</span> / See it live</div>
+    <h2 class="reveal">Watch a plan <span class="ac">write itself.</span></h2>
+    <p class="lead reveal">Adeptly drafts the plan, names the Claude&nbsp;Code features to use, and scores it — auto-playing here in the real interface.</p>
+    <div class="demo-wrap reveal">
+      <span class="cn tl"></span><span class="cn tr"></span><span class="cn bl"></span><span class="cn br"></span>
+      <div class="dm">
+        <div class="dm-top"><span class="dm-lo">A</span><span class="dm-bd">Adeptly</span><span class="dm-sl">Use Claude Code properly.</span><span class="dm-sp"><span class="dm-live"><i></i>auto-playing</span><span>⌘K</span><span>docs ▾</span></span></div>
+        <div class="dm-body">
+          <aside class="dm-c dm-sd">
+            <div class="dm-h">Plans</div>
+            <div class="dm-pi on">nightly-stripe-postgres-…</div>
+            <div class="dm-pi">migration from adobe to…</div>
+            <div class="dm-h" style="margin-top:16px">Status</div><span class="dm-ch">draft</span>
+          </aside>
+          <main class="dm-mn">
+            <div class="dm-mh"><div class="dm-ti">nightly-stripe-postgres-etl</div><div class="dm-pa">docs\plans\nightly-stripe-postgres-etl.md</div></div>
+            <div class="dm-ban"><span class="dm-num" id="dm-sugN">0</span> Claude has <b style="margin:0 3px" id="dm-sugT">0 suggestions</b> for this plan.</div>
+            <div class="dm-ep"><span class="on">Edit</span><span>Preview</span></div>
+            <div class="dm-ed"><span id="dm-code"></span><span class="dm-cx" id="dm-cx"></span></div>
+            <div class="dm-tb"><span class="dm-t on">Approval</span><span class="dm-t">Coverage <span class="c">6</span></span><span class="dm-t">Savings <span class="c g">0%</span></span><span class="dm-t">Crew</span><span class="dm-t">Delegate</span><span class="dm-t">Verify <span class="c g">100%</span></span><span class="dm-t">Changes <span class="c r">2</span></span></div>
+            <div class="dm-st">Status: Draft · Author: you <span class="dm-pb">Submit for review</span></div>
+          </main>
+          <aside class="dm-c dm-rt">
+            <div class="dm-il">Refining <b>nightly-stripe-postgres-etl</b>. Ask anything — when Claude recommends a feature you'll see an <span class="k">Add to plan</span> button.</div>
+            <div class="dm-tr">TRY ONE OF THESE</div>
+            <div class="dm-cc">What's missing from this plan?</div>
+            <div class="dm-cc">Suggest Claude Code features</div>
+            <div class="dm-cc">Identify risks I haven't covered</div>
+            <div class="dm-in">Ask about this plan…</div>
+          </aside>
         </div>
-      </div>
-    </div>
-
-    <!-- 2: coverage + hygiene -->
-    <div class="spot rev reveal">
-      <div class="tx">
-        <div class="k">Coverage · Token Hygiene</div>
-        <h3>Measure how much you use — and how lean you spend</h3>
-        <p>Two scores over your plan: how many Claude&nbsp;Code features it actually uses, and how many money-saving habits it follows. Each gap is one click to bake into the plan.</p>
-        <ul>
-          <li><span class="chk">◆</span><span><b>Coverage:</b> using 6 / 34 features — with the high-value ones you're missing</span></li>
-          <li><span class="chk">◆</span><span><b>Token Hygiene:</b> Plan Mode first, Explore for search, cache-friendly ordering, Haiku for grunt work</span></li>
-          <li><span class="chk">◆</span><span>One click adds the recommendation straight into the plan</span></li>
-        </ul>
-      </div>
-      <div class="viz">
-        <span class="vlabel">coverage · this plan</span>
-        <div class="meter" style="margin-top:26px">
-          <div class="row"><span style="width:78px">Coverage</span><span class="track"><span class="fill" data-w style="--w:19%"></span></span><span>19%</span></div>
-          <div class="row"><span style="width:78px">Hygiene</span><span class="track"><span class="fill mint" data-w style="--w:75%"></span></span><span>75%</span></div>
-          <div class="row"><span style="width:78px">Cost est.</span><span class="track"><span class="fill amber" data-w style="--w:42%"></span></span><span>~$0.20</span></div>
-        </div>
-        <div class="gaps">
-          <div class="gap">Hooks (PostToolUse) — auto-run tests <span class="plus">+ add</span></div>
-          <div class="gap">MCP — you mention a Postgres DB <span class="plus">+ add</span></div>
-        </div>
-      </div>
-    </div>
-
-    <!-- 3: usage -->
-    <div class="spot reveal">
-      <div class="tx">
-        <div class="k">Usage ledger + whole-account</div>
-        <h3>See exactly what Claude is costing you</h3>
-        <p>Every call Adeptly makes records its real token cost and cache-hit. Flip to <b>Whole account</b> to see machine-wide spend parsed from <span class="mono">~/.claude</span> — tokens exact, cost estimated. 100% local, no telemetry.</p>
-        <ul>
-          <li><span class="chk">◆</span><span>Spend, <b>cache-hit %</b>, and cost by source &amp; model</span></li>
-          <li><span class="chk">◆</span><span>Recipe shows an <b>upfront estimate</b>; the crew shows estimate-vs-actual</span></li>
-          <li><span class="chk">◆</span><span>A daily-cost sparkline across every session</span></li>
-        </ul>
-      </div>
-      <div class="viz rev">
-        <span class="vlabel">whole account · 30d</span>
-        <div class="bars" style="margin-top:30px" aria-hidden="true">
-          <span class="b" style="--s:.3"></span><span class="b" style="--s:.5"></span><span class="b" style="--s:.4"></span><span class="b" style="--s:.7"></span><span class="b" style="--s:.55"></span><span class="b" style="--s:.9"></span><span class="b" style="--s:.65"></span><span class="b" style="--s:1"></span><span class="b" style="--s:.8"></span><span class="b" style="--s:.6"></span><span class="b" style="--s:.85"></span><span class="b" style="--s:.5"></span>
-        </div>
-        <div class="ustat"><span><b>94%</b>cache hit</span><span><b>2.4M</b>tokens</span><span><b>14</b>sessions</span></div>
       </div>
     </div>
   </div>
 </section>
 
-<!-- everything grid -->
-<section>
+<!-- GAP -->
+<section id="gap">
   <div class="wrap">
-    <div class="sec-head reveal"><span class="eyebrow">The whole kit</span><h2>Everything, keyed off your own <span class="mono" style="font-size:.8em">claude</span></h2>
-      <p class="lead">Fifteen more reasons it stays open in a tab all day.</p></div>
-    <div class="egrid">
-      <div class="fx reveal"><span class="tagm">v0.9 · new</span><div class="ic">🚦</div><h3>Delegate</h3><p>Split a plan across parallel sessions. Each brief carries the same Working Agreement <em>and</em> its own file lane — so two Claude tabs don't collide or skip the safety checks.</p></div>
-      <div class="fx reveal"><span class="tagm">v0.5</span><div class="ic">👥</div><h3>Crew runner</h3><p>Runs an approved plan as roles — Architect → Builder → Medic → Reviewer + Security (parallel) → PR. Dry-run by default; live is double-gated.</p></div>
-      <div class="fx reveal d1"><span class="tagm">v0.8</span><div class="ic">🤝</div><h3>Session handoff</h3><p>Leave a resume note one Claude session hands to the next — the bridge sessions can't make live.</p></div>
-      <div class="fx reveal d2"><span class="tagm">v0.7</span><div class="ic">🔄</div><h3>Refresh from your CLI</h3><p>Ask your own self-updating <span class="mono">claude</span> what features are new and fold them in. No backend, no doc-scraping.</p></div>
-      <div class="fx reveal"><span class="tagm">v0.6</span><div class="ic">🧩</div><h3>Stack-aware recipes</h3><p>Detects your stack from manifests so every recommendation, path, and command fits what you actually build with.</p></div>
-      <div class="fx reveal d1"><span class="tagm">v0.8</span><div class="ic">🕘</div><h3>Run history + re-run</h3><p>Browse every past crew run — mode, pass count, cost, PR — and re-run any of them in one click.</p></div>
-      <div class="fx reveal d2"><div class="ic">✅</div><h3>Approvals in git</h3><p>Plans and approval state are files. Every dev sees the same thing; git is the only sync layer. No accounts.</p></div>
-      <div class="fx reveal"><div class="ic">🎙️</div><h3>Voice + vision</h3><p>Dictate in chat (push-to-talk) or paste a screenshot and ask Claude to read it.</p></div>
-      <div class="fx reveal d1"><span class="tagm">v0.8</span><div class="ic">🌐</div><h3>Remote &amp; tunnel</h3><p><span class="mono">--host</span> for LAN, <span class="mono">--tunnel</span> for a Cloudflare quick-tunnel — with a loud, honest trust warning.</p></div>
-      <div class="fx reveal d2"><div class="ic">✨</div><h3>Recipe generator</h3><p>Structured workflow for a plan: subagents by purpose, skills with when-to-invoke, hooks, expected turns &amp; cost.</p></div>
-      <div class="fx reveal"><div class="ic">⌘</div><h3>Command palette</h3><p><kbd class="mono">⌘K</kbd> to search and open plans, <kbd class="mono">⌘I</kbd> for chat, focus mode to hide the panels.</p></div>
-      <div class="fx reveal d1"><div class="ic">🔀</div><h3>Multi-dev aware</h3><p>The plans list shows git author + dirty-state, so you see who last touched what at a glance.</p></div>
-      <div class="fx reveal d2"><div class="ic">📋</div><h3>Copy as prompt</h3><p>One click turns plan + recipe into a paste-ready Claude&nbsp;Code prompt for a fresh session.</p></div>
-      <div class="fx reveal"><div class="ic">🌗</div><h3>Dark &amp; light</h3><p>Drag-resize splitters, a mint-green pulse when a plan gets approved, and both themes done right.</p></div>
-      <div class="fx reveal d1"><div class="ic">🔒</div><h3>Audit trail</h3><p>Every crew run is written to <span class="mono">runs/&lt;slug&gt;/</span> as JSON + an append-only <span class="mono">audit.jsonl</span>.</p></div>
+    <div class="kick reveal"><span class="s">§ 02</span> / The gap</div>
+    <h2 class="reveal">You're paying for Claude&nbsp;Code. <span class="mut">You're using a sliver of it.</span></h2>
+    <p class="lead reveal">Plan Mode, subagents, skills, hooks, MCP, auto-memory — most people never find them. And when a few devs share a repo, nobody knows the plan until the PR lands. Adeptly closes both gaps.</p>
+    <div class="split reveal">
+      <div><div class="big">~15%</div><h3>of Claude Code, actually used</h3><p>Adeptly names the exact features your plan should use — inline, with hover explanations. A live Coverage score makes it measurable.</p></div>
+      <div><div class="big">$0</div><h3>new trust surface</h3><p>A thin GUI over your local <span class="mono">claude</span> CLI. Plans live as markdown in git — that's the whole team-sync model. Nothing new leaves your machine.</p></div>
     </div>
   </div>
 </section>
 
-<!-- comparison -->
+<!-- FEATURES / MODULE EXPLORER -->
+<section id="features">
+  <div class="wrap">
+    <div class="kick reveal"><span class="s">§ 03</span> / Engineered stack</div>
+    <h2 class="reveal">One companion. <span class="mut">Every part of Claude&nbsp;Code.</span></h2>
+    <p class="lead reveal">Seven modules, one local toolkit — all keyed off the CLI you already trust. Zero context-switching.</p>
+    <div class="expl reveal">
+      <div class="ex-list" id="exList">
+        <div class="ex-i on" data-i="0"><span class="no">01</span><div><div class="cat">Planning</div><div class="tt">Plan &amp; Recipe engine</div></div><span class="ar">→</span></div>
+        <div class="ex-i" data-i="1"><span class="no">02</span><div><div class="cat">Execution</div><div class="tt">Crew runner</div></div><span class="ar">→</span></div>
+        <div class="ex-i" data-i="6"><span class="no">03</span><div><div class="cat">Verification · new</div><div class="tt">Verify &amp; limits</div></div><span class="ar">→</span></div>
+        <div class="ex-i" data-i="2"><span class="no">04</span><div><div class="cat">Collaboration</div><div class="tt">Delegate &amp; handoff</div></div><span class="ar">→</span></div>
+        <div class="ex-i" data-i="3"><span class="no">05</span><div><div class="cat">Measurement</div><div class="tt">Coverage &amp; token hygiene</div></div><span class="ar">→</span></div>
+        <div class="ex-i" data-i="4"><span class="no">06</span><div><div class="cat">Interface</div><div class="tt">Command palette &amp; voice</div></div><span class="ar">→</span></div>
+        <div class="ex-i" data-i="5"><span class="no">07</span><div><div class="cat">Trust</div><div class="tt">Local-only &amp; audit trail</div></div><span class="ar">→</span></div>
+      </div>
+      <div class="ex-d" id="exDetail">
+        <span class="cn tr"></span><span class="cn br"></span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- HOW IT WORKS -->
+<section id="how">
+  <div class="wrap">
+    <div class="kick reveal"><span class="s">§ 04</span> / How it works</div>
+    <h2 class="reveal">Three steps <span class="ac">to a shipped PR.</span></h2>
+    <div class="steps reveal">
+      <div class="stp"><div class="no">01</div>
+        <div class="mock">
+          <div class="in">Add a nightly Stripe → Postgres ETL job</div>
+          <div class="row"><span class="lb">stack</span><span class="vl">node · pg · cron</span></div>
+          <div class="row"><span class="lb">detected</span><span class="chk">auto</span></div>
+        </div>
+        <h4>Describe</h4><p>Say what to build in one sentence. Adeptly reads your stack from the repo.</p>
+      </div>
+      <div class="stp"><div class="no">02</div>
+        <div class="mock">
+          <div class="row"><span class="lb"># problem</span><span class="chk">✓</span></div>
+          <div class="row"><span class="lb"># approach</span><span class="chk">✓</span></div>
+          <div class="row"><span class="lb">coverage</span><span class="vl">6 features</span></div>
+          <div class="sc"><b>plan</b><b class="on">approve</b><b>ship</b></div>
+        </div>
+        <h4>Plan + Approve</h4><p>A full plan drafts itself with the right features named inline. You approve it in git.</p>
+      </div>
+      <div class="stp"><div class="no">03</div>
+        <div class="mock">
+          <div class="pipe"><span>Architect</span><span class="g">→</span><span>Builder</span><span class="g">→</span><span>Medic</span><span class="g">→</span><span>Review</span><span class="g">→</span><span class="g">PR</span></div>
+          <div class="row" style="margin-top:8px"><span class="lb">mode</span><span class="vl">dry-run</span></div>
+          <div class="row"><span class="lb">branch</span><span class="chk">pushed</span></div>
+        </div>
+        <h4>Crew → PR</h4><p>The approved plan runs as a role crew — build, test, review, security — and opens a PR.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- WHY -->
 <section id="why">
   <div class="wrap">
-    <div class="sec-head reveal"><span class="eyebrow">Why Adeptly</span><h2>Not another code generator</h2>
-      <p class="lead">Cursor, Continue, and Aider generate code. Adeptly starts one step upstream — the plan that becomes a great prompt — and closes the loop with a crew that runs it.</p></div>
-    <div class="cmp reveal d1">
+    <div class="kick reveal"><span class="s">§ 05</span> / Why Adeptly</div>
+    <h2 class="reveal">Not another <span class="mut">code generator.</span></h2>
+    <p class="lead reveal">Cursor, Continue, and Aider generate code. Adeptly starts one step upstream — the plan that becomes a great prompt — and closes the loop with a crew that runs it.</p>
+    <div class="tbl reveal"><div class="tbl-sc">
       <table>
-        <thead><tr><th>Capability</th><th class="hl cw">Adeptly</th><th>Raw Claude&nbsp;Code</th><th>Code-gen IDEs</th></tr></thead>
+        <thead><tr><th>Capability</th><th class="hl col-ac">Adeptly</th><th>Raw Claude&nbsp;Code</th><th>Code-gen IDEs</th></tr></thead>
         <tbody>
-          <tr><td class="f">Plan-first, approve before code</td><td class="cw yes">✓</td><td class="naw">manual</td><td class="naw">—</td></tr>
-          <tr><td class="f">Teaches every Claude Code feature inline</td><td class="cw yes">✓</td><td class="naw">—</td><td class="naw">—</td></tr>
-          <tr><td class="f">Coverage + token-hygiene score</td><td class="cw yes">✓</td><td class="naw">—</td><td class="naw">—</td></tr>
-          <tr><td class="f">Shows your real token spend</td><td class="cw yes">✓</td><td class="naw">—</td><td class="naw">—</td></tr>
-          <tr><td class="f">Runs the plan as a role crew → PR</td><td class="cw yes">✓</td><td class="naw">DIY</td><td class="naw">partial</td></tr>
-          <tr><td class="f">Team sync with zero backend (git)</td><td class="cw yes">✓</td><td class="naw">—</td><td class="naw">—</td></tr>
-          <tr><td class="f">Runs locally, no API key of its own</td><td class="cw yes">✓</td><td class="yes">✓</td><td class="naw">varies</td></tr>
+          <tr><td class="f">Plan-first, approve before code</td><td class="col-ac yes">✓</td><td class="no">manual</td><td class="no">—</td></tr>
+          <tr><td class="f">Teaches every Claude Code feature inline</td><td class="col-ac yes">✓</td><td class="no">—</td><td class="no">—</td></tr>
+          <tr><td class="f">Coverage + token-hygiene score</td><td class="col-ac yes">✓</td><td class="no">—</td><td class="no">—</td></tr>
+          <tr><td class="f">Shows your real token spend</td><td class="col-ac yes">✓</td><td class="no">—</td><td class="no">—</td></tr>
+          <tr><td class="f">Runs the plan as a role crew → PR</td><td class="col-ac yes">✓</td><td class="no">DIY</td><td class="no">partial</td></tr>
+          <tr><td class="f">Team sync with zero backend (git)</td><td class="col-ac yes">✓</td><td class="no">—</td><td class="no">—</td></tr>
+          <tr><td class="f">Runs locally, no API key of its own</td><td class="col-ac yes">✓</td><td class="yes">✓</td><td class="no">varies</td></tr>
         </tbody>
       </table>
-    </div>
+    </div></div>
   </div>
 </section>
 
-<!-- trust -->
+<!-- TRUST -->
 <section id="trust">
   <div class="wrap">
-    <div class="sec-head reveal"><span class="eyebrow">The trust moat</span><h2>Your code never leaves your machine</h2>
-      <p class="lead">No SaaS backend, no API key, no telemetry, no account. If you trust Claude Code, Adeptly adds zero new trust surface.</p></div>
-    <div class="trust reveal d1">
+    <div class="kick reveal"><span class="s">§ 06</span> / The trust moat</div>
+    <h2 class="reveal">Your code never <span class="mut">leaves your machine.</span></h2>
+    <p class="lead reveal">No SaaS backend, no API key, no telemetry, no account. If you trust Claude Code, Adeptly adds zero new trust surface.</p>
+    <div class="tbl reveal"><div class="tbl-sc">
       <table>
         <thead><tr><th>What</th><th>Where it runs</th><th>What it sends</th></tr></thead>
         <tbody>
-          <tr><td class="f">Adeptly web UI</td><td class="mono dim">localhost</td><td class="g">nothing</td></tr>
-          <tr><td class="f">Adeptly node server</td><td class="dim">your box</td><td class="g">nothing</td></tr>
-          <tr><td class="f"><span class="mono">claude --print</span> subprocess</td><td class="dim">your box</td><td class="dim">your prompt → your CLI → Anthropic, exactly as if you typed it</td></tr>
+          <tr><td class="f">Adeptly web UI</td><td class="mono">localhost</td><td class="g">nothing</td></tr>
+          <tr><td class="f">Adeptly node server</td><td>your box</td><td class="g">nothing</td></tr>
+          <tr><td class="f"><span class="mono">claude --print</span> subprocess</td><td>your box</td><td>your prompt → your CLI → Anthropic, exactly as if you typed it</td></tr>
         </tbody>
       </table>
-    </div>
+    </div></div>
   </div>
 </section>
 
-<!-- momentum -->
-<section id="momentum">
-  <div class="wrap">
-    <div class="mo reveal">
-      <div class="mo-left">
-        <span class="eyebrow">Momentum · live from npm</span>
-        <h2>Developers are already shipping with it</h2>
-        <p class="lead">Pulled live from the npm registry and GitHub right now — no marketing math, just the real counters.</p>
-      </div>
-      <div class="mo-right">
-        <div class="mo-stats">
-          <div class="ms"><div class="msn" id="dl-total" data-fallback="2249">—</div><div class="msk">total installs</div></div>
-          <div class="ms"><div class="msn" id="dl-month" data-fallback="776">—</div><div class="msk">last 30 days</div></div>
-          <div class="ms"><div class="msn" id="gh-stars" data-fallback="62">—</div><div class="msk">GitHub stars</div></div>
-        </div>
-        <svg class="spark" id="spark" viewBox="0 0 320 70" preserveAspectRatio="none" aria-hidden="true">
-          <defs>
-            <linearGradient id="sparkStroke" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#7c86ff"/><stop offset="1" stop-color="#6d5efc"/></linearGradient>
-            <linearGradient id="sparkArea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7c86ff" stop-opacity=".26"/><stop offset="1" stop-color="#7c86ff" stop-opacity="0"/></linearGradient>
-          </defs>
-          <path id="spark-area" fill="url(#sparkArea)"></path>
-          <polyline id="spark-line" fill="none" stroke="url(#sparkStroke)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" points=""></polyline>
-        </svg>
-        <div class="mo-cap mono"><span class="live"></span> daily installs · last 30 days</div>
-      </div>
-    </div>
-  </div>
-</section>
-
-<!-- cta -->
+<!-- CTA -->
 <section id="start">
   <div class="wrap">
-    <div class="band reveal">
-      <span class="eyebrow">Get started</span>
-      <h2 style="margin-top:12px">Two commands. That's the whole setup.</h2>
-      <p class="lead" style="margin:14px auto 26px;max-width:52ch">Needs Node 18.17+ and a signed-in Claude&nbsp;Code CLI.</p>
-      <div class="install">
-        <span class="p">$</span><code>npm i -g @anthropic-ai/claude-code &amp;&amp; npx adeptly</code>
-        <button onclick="navigator.clipboard.writeText('npm i -g @anthropic-ai/claude-code && npx adeptly');this.textContent='copied ✓'">copy</button>
-      </div>
-      <div class="hero-cta">
-        <a class="btn btn-primary" href="https://www.npmjs.com/package/adeptly" target="_blank" rel="noopener">Install from npm</a>
-        <a class="btn" href="https://github.com/ShopDevX/adeptlydev" target="_blank" rel="noopener">Star on GitHub ★</a>
-      </div>
-    </div>
+    <div class="kick reveal"><span class="s">§ 07</span> / Get started</div>
+    <h2 class="reveal">Two commands. <span class="ac">That's the whole setup.</span></h2>
+    <div class="install reveal"><span class="p">$</span><code>npm i -g @anthropic-ai/claude-code &amp;&amp; npx adeptly</code><button onclick="navigator.clipboard.writeText('npm i -g @anthropic-ai/claude-code && npx adeptly');this.textContent='copied'">copy</button></div>
+    <div class="cbtns reveal"><a class="btn p" href="https://www.npmjs.com/package/adeptly" target="_blank" rel="noopener">Install from npm →</a><a class="btn s" href="https://github.com/ShopDevX/adeptlydev" target="_blank" rel="noopener">Star on GitHub ★</a></div>
   </div>
 </section>
 
 <footer>
   <div class="wrap">
-    <span class="brand" style="font-size:16px"><span class="mk" style="width:24px;height:24px"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5C12.2 4.7 12.55 5.05 14.75 5.25 12.55 5.45 12.2 5.8 12 8 11.8 5.8 11.45 5.45 9.25 5.25 11.45 5.05 11.8 4.7 12 2.5Z" fill="#17100d"/><g fill="none" stroke="#17100d" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 20 12 9l5.5 11"/><path d="M8.7 15.5h6.6"/></g></svg></span>Adeptly</span>
+    <a class="brand" style="font-size:15px" href="#top"><span class="mk" style="width:22px;height:22px"><svg viewBox="0 0 24 24"><path d="M6.5 18.5 12 7l5.5 11.5" fill="none" stroke="#05080b" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M8.7 15h6.6" stroke="#05080b" stroke-width="2.4" stroke-linecap="round"/></svg></span>Adeptly</a>
     <a href="https://www.npmjs.com/package/adeptly" target="_blank" rel="noopener">npm</a>
     <a href="https://github.com/ShopDevX/adeptlydev" target="_blank" rel="noopener">GitHub</a>
     <a href="https://github.com/ShopDevX/adeptlydev/blob/main/LICENSE" target="_blank" rel="noopener">MIT</a>
-    <span class="sp">Built by <a href="https://github.com/ShopDevX" target="_blank" rel="noopener">ShopDevX</a></span>
+    <span class="sp">Built by ShopDevX</span>
   </div>
 </footer>
 
 <script>
-  // Scroll reveals
+  // reveals
+  (function(){var els=document.querySelectorAll('.reveal');if(!('IntersectionObserver'in window)){els.forEach(function(e){e.classList.add('in')});return;}
+    var io=new IntersectionObserver(function(en){en.forEach(function(x){if(x.isIntersecting){x.target.classList.add('in');io.unobserve(x.target);}})},{threshold:.12,rootMargin:'0px 0px -6% 0px'});
+    els.forEach(function(e){io.observe(e)});})();
+
+  // rail
+  (function(){var r=document.getElementById('rail');if(!r||matchMedia('(prefers-reduced-motion: reduce)').matches)return;var t=false;
+    function u(){t=false;var h=document.documentElement.scrollHeight-innerHeight;r.style.width=(h>0?scrollY/h*100:0)+'%';}
+    addEventListener('scroll',function(){if(!t){t=true;requestAnimationFrame(u);}},{passive:true});addEventListener('resize',u);u();})();
+
+  // hero glow
+  (function(){var g=document.getElementById('glow'),h=document.getElementById('top');if(!g||!h||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+    h.addEventListener('pointermove',function(e){var b=h.getBoundingClientRect();g.style.setProperty('--mx',((e.clientX-b.left)/b.width*100)+'%');g.style.setProperty('--my',((e.clientY-b.top)/b.height*100)+'%');});})();
+
+  // terminal: a looping Adeptly session — types the command, drafts the plan, streams the crew, ships the PR
   (function(){
-    var els = document.querySelectorAll('.reveal');
-    if (!('IntersectionObserver' in window)) { els.forEach(function(e){e.classList.add('in')}); return; }
-    var io = new IntersectionObserver(function(entries){
-      entries.forEach(function(en){ if(en.isIntersecting){ en.target.classList.add('in'); io.unobserve(en.target); } });
-    }, {threshold:.16, rootMargin:'0px 0px -8% 0px'});
-    els.forEach(function(e){ io.observe(e); });
+    var body=document.getElementById('termBody');if(!body)return;
+    var reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+    // each line: {h: html, crew: role name if it's a crew step}
+    var L=[
+      {h:'<span class="pr">$</span> npx adeptly'},
+      {h:'<span class="ok">✔</span> stack detected <span class="mut">· node · postgres · cron</span>'},
+      {h:'<span class="ok">✔</span> plan drafted <span class="k">nightly-stripe-postgres-etl</span>'},
+      {h:'<span class="ok">✔</span> coverage <span class="k">92%</span> <span class="mut">· 6 features · hygiene green</span>'},
+      {sp:1},
+      {h:'<span class="pr">›</span> adeptly run <span class="mut">--crew</span>'},
+      {crew:'Architect',note:'planning the change'},
+      {crew:'Builder',note:'writing 8 files'},
+      {crew:'Medic',note:'tests green'},
+      {crew:'Reviewer',note:'+ security pass'},
+      {h:'<span class="k">→</span> <span class="pr-line">PR #128 opened</span> <span class="mut">+412 −86</span>'},
+      {h:'<span class="ok">✔</span> shipped in <span class="k">52s</span>'}
+    ];
+    var timers=[];function clear(){timers.forEach(clearTimeout);timers=[];}
+    function push(fn,t){timers.push(setTimeout(fn,t));}
+    var cur='<span class="cur"></span>';
+    function line(item){
+      var el=document.createElement('div');el.className='ln'+(item.sp?' sp':'');
+      if(item.crew){el.innerHTML='<span class="role">'+item.crew+'</span><span class="st-run">'+item.note+' …</span>';}
+      else{el.innerHTML=item.h||'';}
+      return el;
+    }
+    function render(all){
+      clear();body.innerHTML='';
+      var t=300;
+      L.forEach(function(item,i){
+        push(function(){
+          var el=line(item);body.appendChild(el);
+          // move cursor to newest non-spacer line
+          body.querySelectorAll('.cur').forEach(function(c){c.remove();});
+          if(!item.sp){el.insertAdjacentHTML('beforeend',cur);}
+          // crew line resolves to ✓ shortly after it appears
+          if(item.crew){push(function(){el.innerHTML='<span class="role">'+item.crew+'</span><span class="st-ok">✔ '+item.note+'</span>';},380);}
+        },t);
+        t+= item.sp?260 : (item.crew?620:640);
+      });
+      push(function(){body.querySelectorAll('.cur').forEach(function(c){c.remove();});},t);
+      if(!all)push(function(){render(false);},t+2600); // loop
+    }
+    if(reduce){
+      body.innerHTML='';L.forEach(function(item){var el=line(item);if(item.crew)el.innerHTML='<span class="role">'+item.crew+'</span><span class="st-ok">✔ '+item.note+'</span>';body.appendChild(el);});
+      return;
+    }
+    if('IntersectionObserver'in window){new IntersectionObserver(function(en){en.forEach(function(x){if(x.isIntersecting){render(false);}else{clear();}});},{threshold:.25}).observe(body);}else{render(false);}
   })();
 
-  // Count-up stats
+  // feature module explorer
   (function(){
-    var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    var nums = document.querySelectorAll('[data-count]');
-    function run(el){
-      var target = +el.getAttribute('data-count'), suf = el.getAttribute('data-suffix')||'';
-      if (reduce){ el.textContent = target + suf; return; }
-      var t0 = null, dur = 1200;
-      function step(ts){ if(!t0)t0=ts; var p=Math.min((ts-t0)/dur,1); var e=1-Math.pow(1-p,3);
-        el.textContent = Math.round(target*e) + suf; if(p<1) requestAnimationFrame(step); }
-      requestAnimationFrame(step);
+    var list=document.getElementById('exList'),det=document.getElementById('exDetail');if(!list||!det)return;
+    var chk='<svg viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+    var M=[
+      {mk:'Module 01 — Planning',t:'Plan &amp; Recipe engine',d:'Every plan drafts itself from one sentence, then Adeptly names the exact Claude Code features each section should use — and generates a runnable recipe: subagents by purpose, skills with when-to-invoke, hooks, expected turns and cost.',
+       feats:[['Recipe generator','subagents, skills, hooks with when-to-invoke'],['Stack-aware','reads your manifests, fits every path & command'],['Refresh from CLI','asks your own claude what features are new']],cells:[['Drafts','FROM 1 LINE'],['Features','NAMED INLINE',1],['Backend','NONE']]},
+      {mk:'Module 02 — Execution',t:'Crew runner',d:'An approved plan runs as a role crew — Architect → Builder → Medic → Reviewer + Security → PR. Dry-run by default; going live is double-gated. Every run is replayable from history.',
+       feats:[['Role crew','build · test · review · security → PR'],['Run history','mode, pass count, cost, PR — re-run in a click'],['Double-gated live','dry-run is the default, always']],cells:[['Roles','5 + PR',1],['Default','DRY-RUN'],['Replay','1 CLICK']]},
+      {mk:'Module 04 — Collaboration',t:'Delegate &amp; handoff',d:'Split a plan across parallel Claude sessions. Each brief carries the same Working Agreement and its own file lane, so two tabs never collide or skip the checks. Session handoff bridges the context limit.',
+       feats:[['Delegate','parallel sessions, isolated file lanes'],['Session handoff','a resume note one session hands the next'],['Approvals in git','plans & state are files — no accounts']],cells:[['Sessions','PARALLEL',1],['Sync layer','GIT'],['Accounts','ZERO']]},
+      {mk:'Module 05 — Measurement',t:'Coverage &amp; token hygiene',d:'A live Coverage score makes “are you using Claude Code well?” measurable. A token-hygiene score flags waste, and Adeptly shows your real spend per run — no marketing math.',
+       feats:[['Coverage score','how much of Claude Code your plan uses'],['Token hygiene','flags waste before you spend it'],['Real spend','actual tokens per run, shown back']],cells:[['Coverage','92%',1],['Hygiene','GREEN'],['Spend','PER RUN']]},
+      {mk:'Module 06 — Interface',t:'Command palette &amp; voice',d:'A fast, keyboard-first UI over your CLI: ⌘K to search and open plans, ⌘I for chat, focus mode to hide the panels. Dictate with push-to-talk or paste a screenshot for Claude to read.',
+       feats:[['Command palette','⌘K plans, ⌘I chat, focus mode'],['Voice + vision','push-to-talk, paste-a-screenshot'],['Keyboard-first','nothing you need is more than a key away']],cells:[['Palette','⌘K',1],['Input','VOICE'],['Vision','PASTE']]},
+      {mk:'Module 07 — Trust',t:'Local-only &amp; audit trail',d:'The web UI is localhost, the server is your box, and the only thing that talks to Anthropic is your own claude subprocess — exactly as if you typed it. Every crew run is written to an append-only audit trail.',
+       feats:[['Local-only','UI on localhost, nothing leaves your machine'],['Audit trail','runs/&lt;slug&gt;/ JSON + append-only audit.jsonl'],['Remote, honestly','--host / --tunnel with a loud trust warning']],cells:[['Sends','NOTHING',1],['Trail','APPEND-ONLY'],['Key','YOURS']]},
+      {mk:'Module 03 — Verification · new in v0.10',t:'Verify &amp; limits',d:'Did Claude actually follow the plan? Verify compares the plan&rsquo;s Files to change with what git says changed, from any session, and flags scope creep, skipped steps, weakened tests and hard-coded secrets. Then one click hands Claude a precise fix-up prompt. Limits shows your 5-hour and weekly budget, learned from the limits you&rsquo;ve actually hit.',
+       feats:[['Plan vs. diff','steps done, steps missing, files outside the plan'],['Red flags','deleted tests, .skip/.only, ts-ignore, secrets'],['Limit budget','5-hour pace, reset time, will this plan fit?']],cells:[['Tokens used','ZERO',1],['Checks','ANY SESSION'],['Caps','LEARNED']]}
+    ];
+    function render(m){
+      var f=m.feats.map(function(x){return '<div class="f">'+chk+'<div><b>'+x[0]+'</b> — '+x[1]+'</div></div>';}).join('');
+      var c=m.cells.map(function(x){return '<div class="c"><div class="cl">'+x[0]+'</div><div class="cv'+(x[2]?' ac':'')+'">'+x[1]+'</div></div>';}).join('');
+      det.innerHTML='<span class="cn tr"></span><span class="cn br"></span><div class="mk"><b>'+m.mk+'</b></div><h3>'+m.t+'</h3><p class="dsc">'+m.d+'</p><div class="ex-feats">'+f+'</div><div class="ex-cells">'+c+'</div>';
     }
-    if (!('IntersectionObserver' in window)){ nums.forEach(run); return; }
-    var io = new IntersectionObserver(function(en){ en.forEach(function(x){ if(x.isIntersecting){ run(x.target); io.unobserve(x.target);} }); }, {threshold:.6});
-    nums.forEach(function(n){ io.observe(n); });
+    render(M[0]);
+    list.addEventListener('click',function(e){var it=e.target.closest('.ex-i');if(!it)return;
+      list.querySelectorAll('.ex-i').forEach(function(x){x.classList.remove('on');});it.classList.add('on');
+      render(M[+it.getAttribute('data-i')]);});
   })();
 
-  // Live npm + GitHub momentum
+  // demo auto-plays and loops like a video whenever on screen
   (function(){
-    var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    var PKG='adeptly', REPO='ShopDevX/adeptlydev', LAUNCH='2026-05-01';
-    function fmt(n){ return (n||0).toLocaleString('en-US'); }
-    function set(id,v){ var el=document.getElementById(id); if(el) el.textContent=fmt(v); }
-    function animate(id,target){
-      var el=document.getElementById(id); if(!el) return;
-      if(reduce){ el.textContent=fmt(target); return; }
-      var t0=null;
-      function step(ts){ if(!t0)t0=ts; var p=Math.min((ts-t0)/1100,1),e=1-Math.pow(1-p,3);
-        el.textContent=fmt(Math.round(target*e)); if(p<1) requestAnimationFrame(step); }
-      requestAnimationFrame(step);
-    }
-    // seed fallbacks so numbers never flash empty
-    ['dl-total','dl-month','gh-stars'].forEach(function(id){ var el=document.getElementById(id); if(el) el.textContent=fmt(+el.getAttribute('data-fallback')); });
-
-    function today(){ return new Date().toISOString().slice(0,10); }
-    function drawSpark(vals){
-      if(!vals||vals.length<2) return;
-      var W=320,H=70,pad=5, max=Math.max.apply(null,vals), min=Math.min.apply(null,vals), span=(max-min)||1;
-      var pts=vals.map(function(v,i){ return [pad+(W-2*pad)*i/(vals.length-1), H-pad-(H-2*pad)*((v-min)/span)]; });
-      var line=document.getElementById('spark-line');
-      if(line) line.setAttribute('points', pts.map(function(p){return p[0].toFixed(1)+','+p[1].toFixed(1);}).join(' '));
-      var area=document.getElementById('spark-area');
-      if(area){ var d='M'+pts[0][0].toFixed(1)+','+pts[0][1].toFixed(1)+pts.slice(1).map(function(p){return 'L'+p[0].toFixed(1)+','+p[1].toFixed(1);}).join('')+'L'+pts[pts.length-1][0].toFixed(1)+','+H+'L'+pts[0][0].toFixed(1)+','+H+'Z'; area.setAttribute('d',d); }
-    }
-    var loaded=false;
-    function load(){
-      if(loaded) return; loaded=true;
-      fetch('https://api.npmjs.org/downloads/range/'+LAUNCH+':'+today()+'/'+PKG).then(function(r){return r.json();}).then(function(j){
-        var arr=(j.downloads||[]); if(!arr.length) return;
-        animate('dl-total', arr.reduce(function(a,b){return a+b.downloads;},0));
-        drawSpark(arr.slice(-30).map(function(d){return d.downloads;}));
-      }).catch(function(){});
-      fetch('https://api.npmjs.org/downloads/point/last-month/'+PKG).then(function(r){return r.json();}).then(function(j){ if(typeof j.downloads==='number') animate('dl-month', j.downloads); }).catch(function(){});
-      fetch('https://api.github.com/repos/'+REPO).then(function(r){return r.json();}).then(function(j){ if(typeof j.stargazers_count==='number') animate('gh-stars', j.stargazers_count); }).catch(function(){});
-    }
-    var sec=document.getElementById('momentum');
-    if('IntersectionObserver' in window && sec){
-      var io=new IntersectionObserver(function(en){ en.forEach(function(x){ if(x.isIntersecting){ load(); io.disconnect(); } }); }, {threshold:.25});
-      io.observe(sec);
-    } else { load(); }
+    var sec=document.getElementById('see');if(!sec)return;
+    var reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var CODE='# nightly-stripe-postgres-etl\n\n**Status:** DRAFT — awaiting review\n**Author:** you\n**Created:** 2026-07-31\n\n> Write the plan before you write the code. Approve it. Then ship.\n\n## 1. Problem\n\nWhat problem does this plan solve? One paragraph.\n\n## 2. Approach\n\nHow are you going to solve it? Constraints, assumptions, trade-offs.\n\n## 3. Files to change\n\n- create path/to/new-file.ts\n- modify path/to/existing-file.ts\n- delete path/to/old-file.ts';
+    var code=document.getElementById('dm-code'),cx=document.getElementById('dm-cx'),sn=document.getElementById('dm-sugN'),st=document.getElementById('dm-sugT');
+    function frame(tp,sp){var n=Math.floor(Math.min(Math.max(tp,0),1)*CODE.length);code.textContent=CODE.slice(0,n);cx.style.display=tp<1?'inline-block':'none';var s=Math.round(Math.min(Math.max(sp,0),1)*6);sn.textContent=s;st.textContent=s+' suggestion'+(s===1?'':'s');}
+    if(reduce){frame(1,1);return;}
+    var TYPE=4200,SUG=1200,HOLD=3200,TOTAL=TYPE+SUG+HOLD;
+    var start=0,raf=0,playing=false;
+    function tick(ts){if(!start)start=ts;var e=(ts-start)%TOTAL;frame(e/TYPE,(e-TYPE)/SUG);raf=requestAnimationFrame(tick);}
+    function play(){if(playing)return;playing=true;start=0;raf=requestAnimationFrame(tick);}
+    function stop(){playing=false;if(raf)cancelAnimationFrame(raf);}
+    if('IntersectionObserver'in window){new IntersectionObserver(function(en){en.forEach(function(x){x.isIntersecting?play():stop();});},{threshold:.2}).observe(sec);}else{play();}
   })();
 
-  // Hero: the word "Adeptly" assembles from particles (violet), scatters on cursor.
+  // live npm + github stats
   (function(){
-    var cv=document.getElementById('heroCanvas'); if(!cv) return;
-    var ctx=cv.getContext('2d'), W=0,H=0, DPR=Math.min(window.devicePixelRatio||1,2), ps=[];
-    var A1=[124,134,255], A2=[190,182,255], BG=[13,14,20];
-    var reduce=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    var M={x:0,y:0,tx:0,ty:0,active:false};
-    function rect(){ return cv.getBoundingClientRect(); }
-    function resize(){ var r=rect(); W=r.width; H=r.height; cv.width=W*DPR; cv.height=H*DPR; ctx.setTransform(DPR,0,0,DPR,0,0); M.x=M.tx=W*0.72; M.y=M.ty=H*0.5; build(); }
-    window.addEventListener('pointermove',function(e){ var r=rect(); M.tx=e.clientX-r.left; M.ty=e.clientY-r.top; M.active=true; });
-    function rnd(a,b){ return a+Math.random()*(b-a); }
-    function build(){
-      if(W<2||H<2) return;
-      var o=document.createElement('canvas'); o.width=W; o.height=H; var oc=o.getContext('2d');
-      oc.fillStyle='#fff'; oc.textAlign='center'; oc.textBaseline='middle';
-      var fs=Math.min(W*0.22,H*0.5,220);
-      oc.font='800 '+fs+'px "Bricolage Grotesque",system-ui,sans-serif';
-      oc.fillText('Adeptly', W*0.70, H*0.5);
-      var d=oc.getImageData(0,0,W,H).data, step=Math.max(4,(W/300)|0), targ=[];
-      for(var y=0;y<H;y+=step) for(var x=0;x<W;x+=step){ if(d[(y*W+x)*4+3]>128) targ.push([x,y]); }
-      ps=[]; for(var i=0;i<targ.length;i++) ps.push({x:rnd(0,W),y:rnd(0,H),tx:targ[i][0],ty:targ[i][1],h:Math.random()});
-      ctx.globalCompositeOperation='source-over'; ctx.fillStyle='rgb('+BG[0]+','+BG[1]+','+BG[2]+')'; ctx.fillRect(0,0,W,H);
+    var reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+    function fmt(n){return (n||0).toLocaleString('en-US');}
+    function anim(id,t){var el=document.getElementById(id);if(!el)return;if(reduce){el.textContent=fmt(t);return;}var s=null;function step(ts){if(!s)s=ts;var p=Math.min((ts-s)/1000,1),e=1-Math.pow(1-p,3);el.textContent=fmt(Math.round(t*e));if(p<1)requestAnimationFrame(step);}requestAnimationFrame(step);}
+    var done=false;function load(){if(done)return;done=true;var today=new Date().toISOString().slice(0,10);
+      fetch('https://api.npmjs.org/downloads/range/2026-05-01:'+today+'/adeptly').then(function(r){return r.json();}).then(function(j){var a=j.downloads||[];if(a.length)anim('dl-total',a.reduce(function(x,y){return x+y.downloads;},0));}).catch(function(){});
+      fetch('https://api.npmjs.org/downloads/point/last-month/adeptly').then(function(r){return r.json();}).then(function(j){if(typeof j.downloads==='number')anim('dl-month',j.downloads);}).catch(function(){});
+      fetch('https://api.github.com/repos/ShopDevX/adeptlydev').then(function(r){return r.json();}).then(function(j){if(typeof j.stargazers_count==='number')anim('gh-stars',j.stargazers_count);}).catch(function(){});
     }
-    function col(h,a){ var r=A1[0]+(A2[0]-A1[0])*h,g=A1[1]+(A2[1]-A1[1])*h,b=A1[2]+(A2[2]-A1[2])*h; return 'rgba('+(r|0)+','+(g|0)+','+(b|0)+','+a+')'; }
-    function draw(){
-      M.x+=(M.tx-M.x)*0.08; M.y+=(M.ty-M.y)*0.08;
-      // rest the cursor off to the side so the word settles cleanly; it only
-      // scatters when the visitor actually moves over it.
-      if(!M.active){ M.tx=W*1.35; M.ty=H*0.5; }
-      ctx.globalCompositeOperation='source-over';
-      ctx.fillStyle='rgba('+BG[0]+','+BG[1]+','+BG[2]+',0.17)'; ctx.fillRect(0,0,W,H);
-      ctx.globalCompositeOperation='lighter';
-      for(var i=0;i<ps.length;i++){ var p=ps[i]; var dx=p.tx-p.x,dy=p.ty-p.y; var mx=p.x-M.x,my=p.y-M.y,md=Math.hypot(mx,my); var ax=dx*0.045,ay=dy*0.045; if(md<140){ var f=(1-md/140)*5; ax+=mx/md*f; ay+=my/md*f; } p.x+=ax; p.y+=ay; ctx.fillStyle=col(p.h,0.94); ctx.fillRect(p.x,p.y,2,2); }
-      if(!reduce) requestAnimationFrame(draw);
-    }
-    resize(); window.addEventListener('resize',resize);
-    if(reduce){ for(var f=0;f<200;f++) draw(); } else requestAnimationFrame(draw);
+    var sec=document.querySelector('.band');
+    if('IntersectionObserver'in window&&sec){var io=new IntersectionObserver(function(en){en.forEach(function(x){if(x.isIntersecting){load();io.disconnect();}})},{threshold:.3});io.observe(sec);}else load();
   })();
 </script>
+<!-- Vercel Web Analytics (static site — script-tag method; the React <Analytics/> is Next.js-only) -->
+<script>window.va=window.va||function(){(window.vaq=window.vaq||[]).push(arguments);};</script>
+<script defer src="/_vercel/insights/script.js"></script>
 </body>
 </html>
