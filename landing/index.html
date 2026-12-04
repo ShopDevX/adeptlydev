@@ -4,9 +4,9 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>Adeptly — plan-first companion for Claude Code</title>
-<meta name="description" content="Adeptly turns a sentence into a full plan with the right Claude Code features baked in, runs it as a crew, and shows what you spend. Local-first. No API key." />
+<meta name="description" content="Adeptly turns a sentence into a full plan with the right Claude Code features baked in, holds Claude Code to it with Plan Guard, verifies the result with test evidence, and shows what you spend. Local-first. No API key." />
 <meta property="og:title" content="Adeptly — plan-first companion for Claude Code" />
-<meta property="og:description" content="Plan it. Learn every Claude Code feature. Run it as a crew. Local-first, no API key." />
+<meta property="og:description" content="Plan it. Learn every Claude Code feature. Enforce it with Plan Guard. Run it as a crew. Local-first, no API key." />
 <meta property="og:type" content="website" />
 <meta name="theme-color" content="#08070e" />
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='5' fill='%239b8cff'/%3E%3Cpath d='M6.5 18.5 12 7l5.5 11.5' fill='none' stroke='%2305080B' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cpath d='M8.7 15h6.6' stroke='%2305080B' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E" />
@@ -509,7 +509,7 @@
           <div class="row" style="margin-top:8px"><span class="lb">mode</span><span class="vl">dry-run</span></div>
           <div class="row"><span class="lb">branch</span><span class="chk">pushed</span></div>
         </div>
-        <h4>Crew → PR</h4><p>The approved plan runs as a role crew — build, test, review, security — and opens a PR.</p>
+        <h4>Crew → PR</h4><p>The approved plan runs as a role crew — build, test, review, security — and opens a PR. Plan Guard keeps every session inside the plan, and checks prove it&rsquo;s done.</p>
       </div>
     </div>
   </div>
@@ -530,6 +530,9 @@
           <tr><td class="f">Coverage + token-hygiene score</td><td class="col-ac yes">✓</td><td class="no">—</td><td class="no">—</td></tr>
           <tr><td class="f">Shows your real token spend</td><td class="col-ac yes">✓</td><td class="no">—</td><td class="no">—</td></tr>
           <tr><td class="f">Runs the plan as a role crew → PR</td><td class="col-ac yes">✓</td><td class="no">DIY</td><td class="no">partial</td></tr>
+          <tr><td class="f">Enforces the approved plan while Claude works (Plan Guard)</td><td class="col-ac yes">✓</td><td class="no">DIY hooks</td><td class="no">—</td></tr>
+          <tr><td class="f">Verifies the diff against the plan, with test evidence</td><td class="col-ac yes">✓</td><td class="no">—</td><td class="no">—</td></tr>
+          <tr><td class="f">Knows your 5-hour and weekly limit budget</td><td class="col-ac yes">✓</td><td class="no">—</td><td class="no">—</td></tr>
           <tr><td class="f">Team sync with zero backend (git)</td><td class="col-ac yes">✓</td><td class="no">—</td><td class="no">—</td></tr>
           <tr><td class="f">Runs locally, no API key of its own</td><td class="col-ac yes">✓</td><td class="yes">✓</td><td class="no">varies</td></tr>
         </tbody>
