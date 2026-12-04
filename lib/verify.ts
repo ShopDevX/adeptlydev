@@ -1,6 +1,8 @@
 import fs from "node:fs/promises";
 import path from "node:path";
 import { capture } from "./exec";
+import { getImportGraph, impactOf } from "./impact";
+import { checkStatuses, type CheckStatus } from "./checks";
 
 /**
  * Verify — "did Claude actually do what the plan said?"
@@ -58,6 +60,16 @@ export interface VerifyReport {
   sizeWarning: string | null;
   /** 0–100, or null when the plan lists no files */
   score: number | null;
+  /** knock-on effect of the change, from the local import graph */
+  impact: {
+    /** changed files with the most dependents */
+    items: Array<{ path: string; direct: number; transitive: number }>;
+    /** files the diff didn't touch that import a changed file — check they still work */
+    untouched: Array<{ path: string; via: string }>;
+    graphFiles: number;
+  } | null;
+  /** the plan's declared checks and their latest evidence */
+  checks: CheckStatus[];
   fixPrompt: string;
   error?: string;
 }
@@ -177,6 +189,7 @@ const INCIDENTAL = [
   /(^|\/)(package-lock\.json|yarn\.lock|pnpm-lock\.yaml|bun\.lockb?|Cargo\.lock|poetry\.lock|go\.sum|composer\.lock|Gemfile\.lock|uv\.lock)$/,
   /^docs\/plans\//,
   /^\.adeptly\//,
+  /^\.claude\/settings\.local\.json$/, // Plan Guard's hook lives here
   /\.snap$/,
 ];
 
@@ -263,7 +276,8 @@ async function countLines(abs: string): Promise<number> {
 export async function verifyPlan(
   planContent: string,
   projectRoot: string,
-  requestedBase?: string | null
+  requestedBase?: string | null,
+  slug?: string
 ): Promise<VerifyReport> {
   const empty = (error: string): VerifyReport => ({
     base: "",
@@ -279,6 +293,8 @@ export async function verifyPlan(
     totals: { files: 0, added: 0, removed: 0 },
     sizeWarning: null,
     score: null,
+    impact: null,
+    checks: [],
     fixPrompt: "",
     error,
   });
@@ -429,21 +445,64 @@ export async function verifyPlan(
       ? `${reviewLines} changed lines — on the large side for one review.`
       : null;
 
+  // Knock-on effect: who imports the files that changed?
+  let impact: VerifyReport["impact"] = null;
+  const wide = new Map<string, number>();
+  try {
+    const g = await getImportGraph(projectRoot);
+    const reviewable = changed.filter((f) => !f.incidental && f.status !== "A");
+    const changedSet = new Set(changed.map((f) => f.path.toLowerCase()));
+    const items = reviewable
+      .map((f) => {
+        const imp = impactOf(g, f.path);
+        return { path: f.path, direct: imp.direct.length, transitive: imp.transitive, dependents: imp.direct };
+      })
+      .filter((x) => x.direct > 0)
+      .sort((a, b) => b.transitive - a.transitive || b.direct - a.direct);
+    const untouched: Array<{ path: string; via: string }> = [];
+    const seen = new Set<string>();
+    for (const it of items) {
+      for (const d of it.dependents) {
+        if (changedSet.has(d.toLowerCase()) || seen.has(d)) continue;
+        seen.add(d);
+        untouched.push({ path: d, via: it.path });
+      }
+    }
+    items.forEach((x) => x.transitive >= 10 && wide.set(x.path, x.transitive));
+    impact = {
+      items: items.slice(0, 10).map(({ path, direct, transitive }) => ({ path, direct, transitive })),
+      untouched: untouched.slice(0, 15),
+      graphFiles: g.files.length,
+    };
+  } catch {
+    impact = null;
+  }
+
   const flagged = new Set([...testFindings, ...suppressions, ...secrets].map((x) => x.file));
   const reviewOrder = changed
     .filter((f) => !f.incidental)
     .map((f) => ({
       path: f.path,
-      risk: [...f.risk, ...(flagged.has(f.path) ? ["flagged"] : []), ...(declared.length && !f.planned ? ["unplanned"] : [])],
+      risk: [
+        ...f.risk,
+        ...(wide.has(f.path) ? [`wide impact (${wide.get(f.path)})`] : []),
+        ...(flagged.has(f.path) ? ["flagged"] : []),
+        ...(declared.length && !f.planned ? ["unplanned"] : []),
+      ],
       lines: f.added + f.removed,
     }))
     .sort((a, b) => b.risk.length - a.risk.length || b.lines - a.lines);
+
+  const checks = slug ? (await checkStatuses(slug, planContent, projectRoot).catch(() => ({ checks: [] as CheckStatus[] }))).checks : [];
 
   let score: number | null = null;
   if (declared.length) {
     const done = declared.filter((d) => d.state === "done").length;
     const raw = done / (declared.length + outOfScope.length);
-    const penalty = testFindings.filter((t) => t.severity === "high").length * 0.1 + secrets.length * 0.2;
+    const penalty =
+      testFindings.filter((t) => t.severity === "high").length * 0.1 +
+      secrets.length * 0.2 +
+      checks.filter((c) => c.state === "failed").length * 0.1;
     score = Math.max(0, Math.round((raw - penalty) * 100));
   }
 
@@ -461,6 +520,8 @@ export async function verifyPlan(
     totals,
     sizeWarning,
     score,
+    impact,
+    checks,
     fixPrompt: "",
   };
   report.fixPrompt = buildFixPrompt(report);
@@ -493,6 +554,19 @@ export function buildFixPrompt(r: VerifyReport): string {
     parts.push(
       "Fix these without weakening tests (don't delete or skip tests, don't loosen assertions):\n" +
         tests.map((t) => `- ${t.file}: ${t.message}`).join("\n")
+    );
+  }
+  const failing = r.checks.filter((c) => c.state === "failed");
+  if (failing.length) {
+    parts.push(
+      "These checks from the plan fail. Make them pass without weakening them:\n" +
+        failing
+          .map((c) => {
+            const tail = (c.last?.outputTail ?? "").trim().split("\n").slice(-12).join("\n");
+            const fence = "```";
+            return `- \`${c.command}\` (exit ${c.last?.exitCode ?? "?"})` + (tail ? `\n\n${fence}\n${tail}\n${fence}` : "");
+          })
+          .join("\n")
     );
   }
   if (r.suppressions.length) {

@@ -14,7 +14,7 @@ export async function GET(req: NextRequest, { params }: { params: { slug: string
     const plan = await readPlan(params.slug, projectRoot);
     if (!plan) return NextResponse.json({ error: "plan not found" }, { status: 404 });
     const base = req.nextUrl.searchParams.get("base")?.trim() || null;
-    const report = await verifyPlan(plan.content, projectRoot, base);
+    const report = await verifyPlan(plan.content, projectRoot, base, params.slug);
     return NextResponse.json({ report });
   } catch (err: any) {
     return NextResponse.json({ error: err?.message ?? String(err) }, { status: 500 });

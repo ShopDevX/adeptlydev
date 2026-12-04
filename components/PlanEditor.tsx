@@ -11,6 +11,9 @@ import { CoveragePanel } from "./CoveragePanel";
 import { SavingsPanel } from "./SavingsPanel";
 import { DelegatePanel } from "./DelegatePanel";
 import { VerifyPanel } from "./VerifyPanel";
+import { GuardCard } from "./GuardCard";
+import { ImpactPanel } from "./ImpactPanel";
+import type { GuardStatus } from "@/lib/guard";
 import { formatRelative } from "@/lib/format-time";
 import { computeCoverage } from "@/lib/feature-coverage";
 import { computeHygiene } from "@/lib/token-hygiene";
@@ -93,6 +96,7 @@ export function PlanEditor({
     "changes" | "suggestions" | "approval" | "reviewers" | "recipe" | "coverage" | "savings" | "crew" | "delegate" | "verify" | "history"
   >("approval");
   const [verifyScore, setVerifyScore] = useState<number | null>(null);
+  const [guard, setGuard] = useState<GuardStatus | null>(null);
   const [history, setHistory] = useState<
     Array<{ hash: string; fullHash: string; author: string; email: string; date: string; subject: string }>
   >([]);
@@ -161,6 +165,32 @@ export function PlanEditor({
   }, [slug, projectRoot, refreshKey]);
 
   const approval = plan?.approval ?? null;
+  const guarded = !!(guard?.active && guard.plan === slug);
+
+  // Read the guard state for the header chip (the Approval tab keeps it fresh).
+  useEffect(() => {
+    if (!projectRoot) return;
+    fetch(`/api/guard?projectRoot=${encodeURIComponent(projectRoot)}`)
+      .then((r) => r.json())
+      .then((d) => !d?.error && setGuard(d.guard))
+      .catch(() => {});
+  }, [projectRoot, slug, approval?.status]);
+
+  /** Refetch the plan after a server-side change (sections added, etc.). */
+  function reloadPlan() {
+    if (!slug || !projectRoot) return;
+    fetch(`/api/plans/${slug}?projectRoot=${encodeURIComponent(projectRoot)}`)
+      .then((r) => r.json())
+      .then((data) => {
+        if (data?.error) return;
+        setPlan(data.plan);
+        setChanges(data.changes ?? []);
+        setSuggestions(data.suggestions ?? []);
+        setEditContent(data.plan?.content ?? "");
+        setDirty(false);
+      })
+      .catch(() => {});
+  }
 
   // Celebration: when the approval status transitions to "approved" (from
   // anything else), briefly pulse a green glow on the editor header.
@@ -234,11 +264,27 @@ export function PlanEditor({
         /* agreement is best-effort */
       }
     }
+    // Context pack: the files to read first, from the local import graph.
+    let contextBlock = "";
+    if (projectRoot && slug) {
+      try {
+        const res = await fetch(`/api/impact/${slug}?projectRoot=${encodeURIComponent(projectRoot)}`);
+        const data = await res.json();
+        if (data?.contextMarkdown && !/^##\s+Relevant code/im.test(plan.content)) contextBlock = `\n\n${data.contextMarkdown}`;
+      } catch {
+        /* best-effort */
+      }
+    }
+    const guardNote = guarded
+      ? "\n\nAdeptly Plan Guard is on: edits outside the plan's Files to change, and undeclared push/reset/publish/deploy commands, will be refused or put to me. If you need one, stop and say why."
+      : "";
     const promptText =
       `# Approved plan: ${plan.title}\n\n` +
       `Status: ${approval?.status ?? "(no approval record)"}\n\n` +
       `---\n\n${plan.content}\n\n---\n\n` +
-      `Please execute this plan exactly as described. If anything is unclear, ask before changing code. Use plan mode if the change is larger than a single edit.` +
+      `Please execute this plan exactly as described. If anything is unclear, ask before changing code. Use plan mode if the change is larger than a single edit. When you finish, run the commands in the plan's Verification section and show their results.` +
+      contextBlock +
+      guardNote +
       agreementBlock;
     try {
       await navigator.clipboard.writeText(promptText);
@@ -362,8 +408,20 @@ export function PlanEditor({
             {/* Git status hidden in v0.5 per user feedback — coming back as a toggle in v0.6 */}
           </div>
         </div>
+        {guarded && (
+          <span className="chip chip-approved" title="Plan Guard is enforcing this plan in Claude Code">
+            🛡 Guarded
+          </span>
+        )}
         {approval && <StatusChip status={approval.status} />}
       </div>
+
+      {plan?.drift && (
+        <div className="chip-changes border-b border-border-subtle text-xs px-3 py-2">
+          <strong>Changed after approval.</strong> The plan file no longer matches the version that was approved (someone, or
+          Claude, edited it outside Adeptly). Review the change, then reopen and re-approve, or revert the file.
+        </div>
+      )}
 
       {error && (
         <div className="chip-changes border-b border-border-subtle text-sm px-3 py-2">{error}</div>
@@ -527,6 +585,23 @@ export function PlanEditor({
                 <div className="text-xs text-fg-secondary flex items-center gap-2 flex-wrap">
                   Status: <StatusChip status={approval.status} />
                   <span>Author: <span className="font-mono text-fg">{approval.author}</span></span>
+                  {approval.status === "approved" && approval.approvedAt && (
+                    <span>
+                      Approved by <span className="font-mono text-fg">{(approval.approvedBy ?? []).join(", ") || "?"}</span>{" "}
+                      on {new Date(approval.approvedAt).toLocaleString()}
+                      {approval.planHash && (
+                        <>
+                          {" "}
+                          · version <span className="font-mono" title="Fingerprint of the approved plan text">{approval.planHash.slice(0, 8)}</span>
+                          {plan?.drift ? (
+                            <span className="text-status-changes font-medium"> · changed since</span>
+                          ) : (
+                            <span className="text-status-approved"> · unchanged</span>
+                          )}
+                        </>
+                      )}
+                    </span>
+                  )}
                 </div>
                 {approval.reviewers.length === 0 ? (
                   <div className="text-xs text-fg-secondary italic">
@@ -602,6 +677,37 @@ export function PlanEditor({
               </div>
             ))}
 
+          {bottomTab === "approval" && approval && projectRoot && slug && (
+            <div className="mt-3 space-y-3">
+              <GuardCard
+                projectRoot={projectRoot}
+                planSlug={slug}
+                approved={approval.status === "approved"}
+                reloadKey={approval.status}
+                onChange={setGuard}
+              />
+              {(approval.history?.length ?? 0) > 0 && (
+                <div className="space-y-1">
+                  <div className="text-[11px] uppercase tracking-wide text-fg-tertiary font-medium">Audit trail</div>
+                  <ul className="space-y-0.5 text-[11px]">
+                    {[...(approval.history ?? [])].reverse().slice(0, 12).map((h, i) => (
+                      <li key={i} className="flex gap-2">
+                        <span className="text-fg-tertiary w-28 shrink-0 tabular-nums">
+                          {new Date(h.at).toLocaleString([], { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" })}
+                        </span>
+                        <span className="font-mono text-fg shrink-0">{h.by}</span>
+                        <span className="text-fg-secondary truncate">
+                          {h.action}
+                          {h.detail ? ` (${h.detail})` : ""}
+                        </span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+            </div>
+          )}
+
           {bottomTab === "reviewers" && (
             <GitHubReviewers
               projectRoot={projectRoot}
@@ -628,6 +734,17 @@ export function PlanEditor({
             ) : (
               <ul>{changes.map((c) => <ChangeIcon key={`${c.kind}-${c.path}`} change={c} />)}</ul>
             ))}
+          {bottomTab === "changes" && projectRoot && slug && (
+            <div className="mt-3 pt-3 border-t border-border-subtle">
+              <ImpactPanel
+                projectRoot={projectRoot}
+                planSlug={slug}
+                planContent={plan?.content ?? ""}
+                approved={approval?.status === "approved"}
+                onPlanChanged={reloadPlan}
+              />
+            </div>
+          )}
 
           {bottomTab === "suggestions" && (
             <SuggestedFeatures suggestions={suggestions} onJumpToFeature={onJumpToFeature} />
@@ -706,7 +823,9 @@ export function PlanEditor({
               projectRoot={projectRoot}
               planSlug={slug}
               planContent={plan?.content ?? ""}
+              approved={approval?.status === "approved"}
               onScore={setVerifyScore}
+              onPlanChanged={reloadPlan}
             />
           )}
 

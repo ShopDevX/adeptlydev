@@ -18,6 +18,21 @@ export interface Approval {
   updatedAt: string;
   author: string;
   reviewers: Reviewer[];
+  /** ISO timestamp of the moment the plan became approved */
+  approvedAt?: string;
+  /** who approved it (reviewer names, or the person who set the status) */
+  approvedBy?: string[];
+  /** planHash() of the plan text at approval — detects edits made afterwards */
+  planHash?: string;
+  /** append-only audit trail (newest last, capped) */
+  history?: ApprovalEvent[];
+}
+
+export interface ApprovalEvent {
+  at: string;
+  by: string;
+  action: string;
+  detail?: string;
 }
 
 export interface GitPlanInfo {
@@ -37,6 +52,8 @@ export interface Plan {
   content: string;
   approval: Approval | null;
   git?: GitPlanInfo | null;
+  /** approved, but the plan text no longer matches what was approved */
+  drift?: boolean;
 }
 
 export interface SessionSummary {

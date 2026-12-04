@@ -19,7 +19,7 @@ export async function GET(req: NextRequest, { params }: { params: { slug: string
     const suggestions = suggestFeatures(plan.content);
     return NextResponse.json({ plan: planWithGit, changes, suggestions });
   } catch (err: any) {
-    return NextResponse.json({ error: err?.message ?? String(err) }, { status: 500 });
+    return NextResponse.json({ error: err?.message ?? String(err) }, { status: err?.code === "PLAN_LOCKED" ? 409 : 500 });
   }
 }
 
@@ -36,6 +36,6 @@ export async function PUT(req: NextRequest, { params }: { params: { slug: string
     const suggestions = plan ? suggestFeatures(plan.content) : [];
     return NextResponse.json({ plan: planWithGit, changes, suggestions });
   } catch (err: any) {
-    return NextResponse.json({ error: err?.message ?? String(err) }, { status: 500 });
+    return NextResponse.json({ error: err?.message ?? String(err) }, { status: err?.code === "PLAN_LOCKED" ? 409 : 500 });
   }
 }

@@ -7,6 +7,7 @@ import {
   removeReviewer,
 } from "@/lib/plans";
 import { resolveProjectRoot } from "@/lib/projects";
+import { syncGuardWithApproval } from "@/lib/guard";
 
 export async function GET(req: NextRequest, { params }: { params: { slug: string } }) {
   try {
@@ -27,7 +28,8 @@ export async function PATCH(req: NextRequest, { params }: { params: { slug: stri
     if (body?.status) {
       const approval = await setPlanStatus(params.slug, body.status, projectRoot);
       if (!approval) return NextResponse.json({ error: "approval not found" }, { status: 404 });
-      return NextResponse.json({ approval });
+      await syncGuardWithApproval(params.slug, projectRoot).catch(() => {});
+      return NextResponse.json({ approval: (await readApproval(params.slug, projectRoot)) ?? approval });
     }
 
     if (body?.reviewer && body?.reviewerStatus) {
@@ -39,7 +41,8 @@ export async function PATCH(req: NextRequest, { params }: { params: { slug: stri
       );
       if (!approval)
         return NextResponse.json({ error: "approval or reviewer not found" }, { status: 404 });
-      return NextResponse.json({ approval });
+      await syncGuardWithApproval(params.slug, projectRoot).catch(() => {});
+      return NextResponse.json({ approval: (await readApproval(params.slug, projectRoot)) ?? approval });
     }
 
     if (body?.addReviewer) {

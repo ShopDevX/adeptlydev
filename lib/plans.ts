@@ -2,6 +2,7 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import matter from "gray-matter";
 import type { Plan, Approval, PlanStatus } from "./types";
+import { planHash, actorName } from "./plan-meta";
 
 /**
  * Adeptly reads plans from <projectRoot>/docs/plans/*.md and approvals from
@@ -72,21 +73,34 @@ export async function readPlan(slug: string, projectRoot = getProjectRoot()): Pr
   const content = parsed.content || raw;
   const title = (parsed.data?.title as string | undefined) || deriveTitle(content, slug);
   const approval = await readApproval(slug, projectRoot);
+  const drift = !!(approval?.status === "approved" && approval.planHash && approval.planHash !== planHash(raw));
   return {
     slug,
     filename,
     title,
     content: raw, // store the full file so saves preserve front-matter
     approval,
+    drift,
   };
+}
+
+/** Thrown when something tries to change an approved plan's text. */
+export class PlanLockedError extends Error {
+  code = "PLAN_LOCKED";
+  constructor() {
+    super("This plan is approved and locked. Move it back to in-review to edit it.");
+  }
 }
 
 export async function writePlan(slug: string, content: string, projectRoot = getProjectRoot()): Promise<void> {
   const filePath = path.join(getPlansDir(projectRoot), `${slug}.md`);
+  // An approved plan is a contract: the text that was approved is the text
+  // Verify, Plan Guard and checks enforce. Changing it means re-approving.
+  const approval = await readApproval(slug, projectRoot);
+  if (approval?.status === "approved") throw new PlanLockedError();
   await fs.mkdir(path.dirname(filePath), { recursive: true });
   await fs.writeFile(filePath, content, "utf-8");
   // Bump approval updatedAt if approval exists
-  const approval = await readApproval(slug, projectRoot);
   if (approval) {
     approval.updatedAt = new Date().toISOString().slice(0, 10);
     await writeApproval(slug, approval, projectRoot);
@@ -111,10 +125,49 @@ export async function writeApproval(slug: string, approval: Approval, projectRoo
   await fs.writeFile(filePath, JSON.stringify(approval, null, 2) + "\n", "utf-8");
 }
 
+const HISTORY_CAP = 100;
+
+/** Append an audit event to the approval record (does not write). */
+export function pushEvent(approval: Approval, by: string, action: string, detail?: string): void {
+  const h = approval.history ?? [];
+  h.push({ at: new Date().toISOString(), by, action, ...(detail ? { detail } : {}) });
+  approval.history = h.slice(-HISTORY_CAP);
+}
+
+/**
+ * Record exactly what was approved: who, when, and a fingerprint of the plan
+ * text, so a later edit (by a person or by Claude) shows up as drift.
+ */
+async function stampApproved(slug: string, approval: Approval, approvers: string[], projectRoot: string) {
+  const plan = await readPlanRaw(slug, projectRoot);
+  approval.approvedAt = new Date().toISOString();
+  approval.approvedBy = approvers;
+  if (plan !== null) approval.planHash = planHash(plan);
+}
+
+function clearStamp(approval: Approval) {
+  delete approval.approvedAt;
+  delete approval.approvedBy;
+  delete approval.planHash;
+}
+
+async function readPlanRaw(slug: string, projectRoot: string): Promise<string | null> {
+  try {
+    return await fs.readFile(path.join(getPlansDir(projectRoot), `${slug}.md`), "utf-8");
+  } catch {
+    return null;
+  }
+}
+
 export async function setPlanStatus(slug: string, status: PlanStatus, projectRoot = getProjectRoot()): Promise<Approval | null> {
   const approval = await readApproval(slug, projectRoot);
   if (!approval) return null;
+  const actor = await actorName(projectRoot);
+  const was = approval.status;
   approval.status = status;
+  if (status === "approved" && was !== "approved") await stampApproved(slug, approval, [actor], projectRoot);
+  if (status !== "approved" && was === "approved") clearStamp(approval);
+  if (was !== status) pushEvent(approval, actor, `status: ${status}`);
   await writeApproval(slug, approval, projectRoot);
   return approval;
 }
@@ -215,9 +268,10 @@ export async function createPlan(
     status: "draft",
     createdAt: new Date().toISOString().slice(0, 10),
     updatedAt: new Date().toISOString().slice(0, 10),
-    author: "you",
+    author: await actorName(projectRoot),
     reviewers: [],
   };
+  pushEvent(approval, approval.author, "created");
   await writeApproval(slug, approval, projectRoot);
 
   return { slug, filename };
@@ -249,6 +303,7 @@ export async function addReviewer(
       ...(opts?.githubUrl ? { githubUrl: opts.githubUrl } : {}),
       ...(opts?.avatarUrl ? { avatarUrl: opts.avatarUrl } : {}),
     });
+    pushEvent(approval, await actorName(projectRoot), "reviewer added", name);
     await writeApproval(slug, approval, projectRoot);
   }
   return approval;
@@ -262,6 +317,7 @@ export async function removeReviewer(
   const approval = await readApproval(slug, projectRoot);
   if (!approval) return null;
   approval.reviewers = approval.reviewers.filter((r) => r.name !== name);
+  pushEvent(approval, await actorName(projectRoot), "reviewer removed", name);
   await writeApproval(slug, approval, projectRoot);
   return approval;
 }
@@ -278,12 +334,19 @@ export async function setReviewerStatus(
   if (!reviewer) return null;
   reviewer.status = status;
   reviewer.decidedAt = new Date().toISOString().slice(0, 10);
+  const was = approval.status;
+  pushEvent(approval, reviewerName, `review: ${status}`);
   // Plan status: approved if every reviewer approved, else changes-requested if any rejected, else in-review
   const anyRejected = approval.reviewers.some((r) => r.status === "changes-requested");
   const allApproved = approval.reviewers.every((r) => r.status === "approved");
   if (anyRejected) approval.status = "changes-requested";
   else if (allApproved) approval.status = "approved";
   else approval.status = "in-review";
+  if (approval.status === "approved" && was !== "approved") {
+    await stampApproved(slug, approval, approval.reviewers.map((r) => r.name), projectRoot);
+  }
+  if (approval.status !== "approved" && was === "approved") clearStamp(approval);
+  if (approval.status !== was) pushEvent(approval, reviewerName, `status: ${approval.status}`);
   await writeApproval(slug, approval, projectRoot);
   return approval;
 }
@@ -394,4 +457,45 @@ export async function detectDeclaredChanges(content: string, projectRoot = getPr
     changes.push({ kind, path: relPath, exists });
   }
   return changes;
+}
+
+/**
+ * Replace the body of the `## <heading>` section, or add the section before the
+ * plan's Approval/Risks tail (or at the end). Used to add generated sections
+ * such as Verification and Relevant code.
+ */
+export async function upsertSection(
+  slug: string,
+  heading: string,
+  body: string,
+  projectRoot = getProjectRoot()
+): Promise<string> {
+  const plan = await readPlan(slug, projectRoot);
+  if (!plan) throw new Error(`plan "${slug}" not found`);
+  const lines = plan.content.replace(/\r\n/g, "\n").split("\n");
+  const want = heading.toLowerCase().replace(/^\d+\.\s*/, "");
+  const block = [`## ${heading}`, "", ...body.replace(/\r\n/g, "\n").split("\n"), ""];
+  let start = -1;
+  for (let i = 0; i < lines.length; i++) {
+    const m = lines[i].match(/^##\s+(.+?)\s*$/);
+    if (m && m[1].toLowerCase().replace(/^\d+\.\s*/, "") === want) {
+      start = i;
+      break;
+    }
+  }
+  if (start >= 0) {
+    let end = lines.length;
+    for (let j = start + 1; j < lines.length; j++) if (/^#{1,2}\s+/.test(lines[j])) { end = j; break; }
+    lines.splice(start, end - start, ...block);
+  } else {
+    let at = lines.length;
+    for (let i = 0; i < lines.length; i++) {
+      if (/^##\s+(\d+\.\s*)?(approval|sign-?off)\b/i.test(lines[i])) { at = i; break; }
+    }
+    while (at > 0 && lines[at - 1].trim() === "") at--;
+    lines.splice(at, 0, "", ...block);
+  }
+  const updated = lines.join("\n").replace(/\n{3,}/g, "\n\n");
+  await writePlan(slug, updated, projectRoot);
+  return updated;
 }

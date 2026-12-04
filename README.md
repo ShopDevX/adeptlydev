@@ -41,7 +41,21 @@ Adeptly solves both:
 
 > **The core of Adeptly stays the same:** it's the only tool that surfaces *every* Claude Code feature — subagents, skills, hooks, MCP, plan mode, /security-review, auto-memory — and tells you **exactly where and why to use each one**, inline in your own plans. Nobody else explains Claude Code like this. The Crew below just lets you *watch those features run*.
 
-## 🆕 New in v0.10 — Verify the work, and know your limits
+## 🆕 New in v0.11 — Enforce the plan, and prove it's done
+
+v0.10 checked the work *after* Claude finished. v0.11 holds Claude to the approved plan **while it works**, and asks for **proof** before anything counts as done. Still 100% local: no account, no backend, nothing leaves your machine.
+
+- **Plan Guard** (Approval tab → *Enforce this plan*) — adds a Claude Code `PreToolUse` hook to `.claude/settings.local.json` that checks every Edit, Write and Bash call *before* it runs, in any `claude` session in the project (Crew included):
+  - files outside the plan's `Files to change` are **put to you** (or **refused**, for unattended runs);
+  - the approved plan itself, `.git/`, the guard's own files and Claude's settings are **always refused**; `.env` files are put to you;
+  - `git push --force`, `reset --hard`, rebase/amend, `git clean`, branch deletes, `npm publish`, deploys (`vercel --prod`, `terraform apply`, `kubectl`…), `gh pr merge`, dropping database tables and `rm -rf /` are **refused** unless the plan lists them under `## Allowed commands`; `git push`, switching branch, recursive deletes and `curl | sh` are put to you;
+  - every decision is logged and shown on the Approval tab. Reopening the plan switches the guard off; re-approving refreshes it.
+- **Checks with evidence** (Verify tab) — declare commands under `## Verification` (`- \`npm test\``). Adeptly runs them with one click (approved plans only, so a person has read the exact commands) and records exit code, output, who ran it and a **fingerprint of the code** to `docs/plans/runs/<slug>/evidence.jsonl`. Edit the code and the result turns *stale*. Failing checks go into the fix-up prompt, and the Delegate board asks before a lane is marked done while checks fail. No checks in the plan? Adeptly suggests them from your `package.json`, `pyproject.toml`, `go.mod`, `Cargo.toml` or Composer setup.
+- **Impact analysis** — a local import graph (TS/JS with `tsconfig` paths, Python, PHP PSR-4, Go, Ruby; no language server, no upload). The Changes tab shows how many files depend on what the plan changes; Verify adds a *Knock-on effect* section ("not in the diff, but they import changed code") and ranks wide-impact files higher in the review order; Delegate warns when two lanes **import each other's files**, not just when they share files.
+- **Context pack** — the files Claude should read first (the plan's files, what they import, what imports them, their tests). Added automatically to *Copy as Claude Code prompt* and to the Crew Builder, or saved into the plan as a `## Relevant code` section, so Claude spends fewer turns searching.
+- **Approval record** — approvals now store who approved, when, and a fingerprint of the approved text, plus an audit trail (created, reviews, status changes, guard on/off). If the plan file is edited after approval (by a person or by Claude), Adeptly shows **Changed after approval**. Approved plans are now locked on the server too, not just in the editor.
+
+## New in v0.10 — Verify the work, and know your limits
 
 The two loudest Claude Code complaints on Reddit are *"it ignored my plan"* and *"I hit my limit with no warning"*. v0.10 answers both, locally, without spending a token.
 
@@ -254,12 +268,17 @@ See **[CONTRIBUTING.md](./CONTRIBUTING.md)** for the dev workflow, how the plan/
 - [x] **Remote/tunnel support** (`--host`, `--tunnel` via Cloudflare)
 - [x] **Parallel crew stages** — Reviewer + Security run concurrently
 - [x] **Delegate** — split a plan across parallel sessions with a shared Working Agreement + collision guard
+- [x] **Verify** — plan-vs-diff conformance, red flags, review order
+- [x] **Plan Guard** — enforce the approved plan in Claude Code via a PreToolUse hook
+- [x] **Checks with evidence**, **impact analysis**, **context pack**, **approval record**
+- [ ] Per-lane Plan Guard for Delegate sessions
+- [ ] Multi-repository plans
 - [ ] Crew theming (swap role names/colors — "movie crew" packs)
 - [ ] Auth for exposed/tunnel mode (token gate)
 
 ## Status
 
-**v0.10.x — beta on npm.** Feature set: **Verify (plan-vs-diff conformance + red flags)**, **5-hour / weekly limit budget**, plan creation from chat, inline feature highlighting, multi-dev git awareness, recipe generation, **crew runner (dry-run + live, parallel Reviewer+Security)**, **crew run history + re-run**, **Delegate** (split a plan across parallel sessions with a shared Working Agreement + collision guard), **session handoff**, **stack auto-detection**, **feature coverage + token-hygiene scoring**, **usage ledger + whole-account usage** (`~/.claude`), **cost estimates**, **refresh feature catalogue from your CLI**, **remote/tunnel** (`--host`, `--tunnel`), approval workflow, command palette, focus mode, drag-resize splitters, voice input (push-to-talk), file + image upload, dark + light themes.
+**v0.11.x — beta on npm.** Feature set: **Plan Guard (enforce the approved plan inside Claude Code)**, **checks with evidence**, **impact analysis + context pack**, **approval record with drift detection**, **Verify (plan-vs-diff conformance + red flags)**, **5-hour / weekly limit budget**, plan creation from chat, inline feature highlighting, multi-dev git awareness, recipe generation, **crew runner (dry-run + live, parallel Reviewer+Security)**, **crew run history + re-run**, **Delegate** (split a plan across parallel sessions with a shared Working Agreement + collision guard), **session handoff**, **stack auto-detection**, **feature coverage + token-hygiene scoring**, **usage ledger + whole-account usage** (`~/.claude`), **cost estimates**, **refresh feature catalogue from your CLI**, **remote/tunnel** (`--host`, `--tunnel`), approval workflow, command palette, focus mode, drag-resize splitters, voice input (push-to-talk), file + image upload, dark + light themes.
 
 - npm: https://www.npmjs.com/package/adeptly
 - repo: https://github.com/ShopDevX/adeptlydev

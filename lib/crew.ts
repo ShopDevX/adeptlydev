@@ -5,6 +5,8 @@ import { readCachedRecipe } from "./plan-recipe";
 import { runClaudeWithUsage, type ClaudeUsage } from "./claude-cli";
 import { capture } from "./exec";
 import { recordUsage } from "./usage-ledger";
+import { getImportGraph, contextPack, contextMarkdown } from "./impact";
+import { parseDeclaredFiles } from "./verify";
 
 /**
  * Adeptly Crew — turn an APPROVED plan into a real run.
@@ -440,10 +442,18 @@ async function runLiveStage(run: Run, stage: RunStage, ctx: LiveCtx, projectRoot
         return false;
       }
       stage.log.push(`On branch ${ctx.branch}. Implementing…`);
+      // Hand the Builder the files to read first (local import graph), so it
+      // spends its turns implementing rather than searching.
+      let context = "";
+      try {
+        const g = await getImportGraph(projectRoot);
+        context = contextMarkdown(contextPack(g, parseDeclaredFiles(plan.content).map((d) => d.path)));
+        if (context) stage.log.push(`Context pack: ${context.split("\n").length - 1} files.`);
+      } catch {}
       const res = await runClaudeWithUsage(
         `You are the Builder. Implement the approved plan below in this repo. Make the smallest sensible diff, follow existing conventions, do not add unrelated changes. When done, stop.\n\nPLAN: ${plan.title}\n\n${plan.content}${
           recipe ? `\n\nRECIPE (execution order): ${recipe.recipe.execution_order.join(" | ")}` : ""
-        }`,
+        }${context ? `\n\n${context}` : ""}`,
         { allowedTools: "Read,Grep,Glob,Edit,Write,Bash", cwd: projectRoot, timeoutMs: 300_000 }
       );
       await meter(run, stage.id, res.usage, projectRoot);

@@ -49,6 +49,8 @@ const NEXT: Record<Subtask["status"], Subtask["status"]> = {
 export function DelegatePanel({ projectRoot, planSlug, approvalStatus }: Props) {
   const [board, setBoard] = useState<Board | null>(null);
   const [collisions, setCollisions] = useState<Collision[]>([]);
+  const [couplings, setCouplings] = useState<Array<{ from: string; to: string; file: string; imports: string }>>([]);
+  const [checks, setChecks] = useState<{ passed: number; total: number }>({ passed: 0, total: 0 });
   const [n, setN] = useState(3);
   const [splitting, setSplitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -70,6 +72,8 @@ export function DelegatePanel({ projectRoot, planSlug, approvalStatus }: Props) 
       const data = await res.json();
       setBoard(data.board ?? null);
       setCollisions(data.collisions ?? []);
+      setCouplings(data.couplings ?? []);
+      if (data.checks) setChecks(data.checks);
     } catch {
       /* ignore */
     }
@@ -113,6 +117,8 @@ export function DelegatePanel({ projectRoot, planSlug, approvalStatus }: Props) 
       if (data?.error) throw new Error(data.error);
       setBoard(data.board);
       setCollisions(data.collisions ?? []);
+      setCouplings(data.couplings ?? []);
+      if (data.checks) setChecks(data.checks);
     } catch (e: any) {
       setError(e.message ?? String(e));
     } finally {
@@ -123,6 +129,12 @@ export function DelegatePanel({ projectRoot, planSlug, approvalStatus }: Props) 
   async function cycleStatus(t: Subtask) {
     if (!planSlug) return;
     const next = NEXT[t.status];
+    if (next === "done" && checks.total > 0 && checks.passed < checks.total) {
+      const ok = window.confirm(
+        `Only ${checks.passed} of ${checks.total} plan checks pass on the current code. Run them in the Verify tab first?\n\nOK = mark done anyway, Cancel = keep it in progress.`
+      );
+      if (!ok) return;
+    }
     try {
       const res = await fetch(`/api/delegate/${planSlug}${q}`, {
         method: "PATCH",
@@ -133,6 +145,8 @@ export function DelegatePanel({ projectRoot, planSlug, approvalStatus }: Props) 
       if (data?.board) {
         setBoard(data.board);
         setCollisions(data.collisions ?? []);
+      setCouplings(data.couplings ?? []);
+      if (data.checks) setChecks(data.checks);
       }
     } catch {
       /* ignore */
@@ -271,6 +285,35 @@ export function DelegatePanel({ projectRoot, planSlug, approvalStatus }: Props) 
               ))}
             </ul>
           </div>
+        </div>
+      )}
+
+      {couplings.length > 0 && (
+        <div className="text-xs rounded-md border border-status-review/40 bg-status-review/10 p-2.5 flex items-start gap-2">
+          <AlertTriangle size={14} className="text-status-review shrink-0 mt-0.5" />
+          <div>
+            <strong className="text-fg">Lanes depend on each other.</strong> Their files don't overlap, but one imports the
+            other, so a change in one lane can break the other. Run them in order (set a dependency) or agree the interface
+            first:
+            <ul className="mt-1 space-y-0.5">
+              {couplings.map((c) => (
+                <li key={c.from + c.to} className="text-fg-secondary">
+                  <span className="font-mono">{c.from}</span> → <span className="font-mono">{c.to}</span>:{" "}
+                  <span className="font-mono">{c.file}</span> imports <span className="font-mono">{c.imports}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </div>
+      )}
+
+      {board && checks.total > 0 && (
+        <div className="text-[11px] text-fg-secondary">
+          Plan checks:{" "}
+          <span className={checks.passed === checks.total ? "text-status-approved" : "text-status-review"}>
+            {checks.passed}/{checks.total} passing on the current code
+          </span>
+          . A lane counts as done once they pass (Verify tab).
         </div>
       )}
 

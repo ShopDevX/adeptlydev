@@ -37,6 +37,6 @@ export async function POST(req: NextRequest, { params }: { params: { slug: strin
       sectionMatched,
     });
   } catch (err: any) {
-    return NextResponse.json({ error: err?.message ?? String(err) }, { status: 500 });
+    return NextResponse.json({ error: err?.message ?? String(err) }, { status: err?.code === "PLAN_LOCKED" ? 409 : 500 });
   }
 }

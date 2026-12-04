@@ -3,16 +3,19 @@
 import { useCallback, useEffect, useState } from "react";
 import { ShieldCheck, RefreshCw, Loader2, Copy, Check, AlertTriangle, CircleDot, CircleCheck, CircleX } from "lucide-react";
 import type { VerifyReport, Finding } from "@/lib/verify";
+import { ChecksSection } from "./ChecksSection";
 
 interface Props {
   projectRoot: string | null;
   planSlug: string | null;
   /** bumps when the plan is saved, so the check re-runs against the new list */
   planContent: string;
+  approved?: boolean;
   onScore?: (score: number | null) => void;
+  onPlanChanged?: () => void;
 }
 
-export function VerifyPanel({ projectRoot, planSlug, planContent, onScore }: Props) {
+export function VerifyPanel({ projectRoot, planSlug, planContent, approved = false, onScore, onPlanChanged }: Props) {
   const [report, setReport] = useState<VerifyReport | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -149,6 +152,17 @@ export function VerifyPanel({ projectRoot, planSlug, planContent, onScore }: Pro
             )}
           </Section>
 
+          {projectRoot && (
+            <ChecksSection
+              projectRoot={projectRoot}
+              planSlug={planSlug}
+              planContent={planContent}
+              approved={approved}
+              onRan={run}
+              onPlanChanged={onPlanChanged}
+            />
+          )}
+
           {r.outOfScope.length > 0 && (
             <Section title={`Outside the plan (${r.outOfScope.length})`}>
               <ul className="space-y-0.5">
@@ -207,6 +221,39 @@ export function VerifyPanel({ projectRoot, planSlug, planContent, onScore }: Pro
                   <li className="text-fg-tertiary italic">…and {r.reviewOrder.length - 15} more low-risk files</li>
                 )}
               </ol>
+            </Section>
+          )}
+
+          {r.impact && r.impact.items.length > 0 && (
+            <Section title="Knock-on effect">
+              <ul className="space-y-0.5">
+                {r.impact.items.slice(0, 6).map((it) => (
+                  <li key={it.path} className="flex items-center gap-2">
+                    <span className="font-mono truncate text-fg">{it.path}</span>
+                    <span
+                      className={`ml-auto shrink-0 tabular-nums ${
+                        it.transitive >= 10 ? "text-status-changes" : it.transitive >= 3 ? "text-status-review" : "text-fg-tertiary"
+                      }`}
+                    >
+                      used by {it.direct} · {it.transitive} total
+                    </span>
+                  </li>
+                ))}
+              </ul>
+              {r.impact.untouched.length > 0 && (
+                <div className="text-[11px] text-fg-secondary leading-relaxed">
+                  Not in the diff, but they import changed code, so check they still work:{" "}
+                  {r.impact.untouched.slice(0, 8).map((u, i) => (
+                    <span key={u.path}>
+                      {i > 0 && ", "}
+                      <span className="font-mono text-fg" title={`imports ${u.via}`}>
+                        {u.path}
+                      </span>
+                    </span>
+                  ))}
+                  {r.impact.untouched.length > 8 && ` +${r.impact.untouched.length - 8} more`}
+                </div>
+              )}
             </Section>
           )}
 
